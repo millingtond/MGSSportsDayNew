@@ -119,6 +119,32 @@ export function recordDoScore(rec: Pick<RecordDoc, 'units' | 'standingScore' | '
   return kind === 'beat' ? 2 : kind === 'equal' ? 1 : 0;
 }
 
+/**
+ * Season rollover: turn last season's record docs into next season's.
+ * A mark that BEAT the standing record (or set the first one) becomes the new standing record,
+ * held by the form's display label (e.g. '9AAG/PH', the same style as the historical holders).
+ * An equalled or unbeaten record keeps its old holder. This year's marks are then cleared.
+ * Records belong to the year group, not the cohort: the Y7 shot record stays the Y7 record.
+ */
+export function rollRecords(
+  records: RecordDoc[],
+  opts: { holderLabel: (formId: string) => string | null | undefined; nextYear: number },
+): RecordDoc[] {
+  return records.map((r) => {
+    const beat = evaluateRecord(r) === 'beat';
+    return {
+      ...r,
+      standingScore: beat ? r.currentScore : r.standingScore,
+      standingHolder: beat ? (r.currentForm ? (opts.holderLabel(r.currentForm) ?? r.currentForm) : null) : r.standingHolder,
+      standingYear: beat ? (r.currentYear ?? opts.nextYear - 1) : r.standingYear,
+      currentScore: null,
+      currentForm: null,
+      currentYear: opts.nextYear,
+      doScore: 0,
+    };
+  });
+}
+
 export function contestLabel(c: Pick<Contest, 'year' | 'event' | 'string'>): string {
   return `${c.year} ${c.event} ${c.string}`;
 }

@@ -127,6 +127,7 @@ describe('only admins can commit', () => {
     ['requestClarification', fns.requestClarification],
     ['deleteSubmission', fns.deleteSubmission],
     ['seedSeason', fns.seedSeason],
+    ['startSeason', fns.startSeason],
     ['publishSchedule', fns.publishSchedule],
     ['setCodeActive', fns.setCodeActive],
     ['deleteCode', fns.deleteCode],
@@ -319,5 +320,101 @@ describe('Reset season (seedSeason force on the live season)', () => {
     expect((await db.collection('submissions').where('seasonId', '==', LIVE).get()).empty).toBe(true);
     const audit = await db.collection('audit').get();
     expect(audit.docs.map((d) => d.get('reason'))).toEqual(['season reset from seed']);
+  });
+});
+
+// =========================================================================================
+// Season rollover. The new season's id starts with a year the season data has a roster for
+// ('2027-…'), and is unique per run so the tests stay independent.
+describe('Season rollover (startSeason)', () => {
+  let rollCounter = 0;
+  const nextId = () => `2027-t${Date.now().toString(36)}${++rollCounter}`;
+  const record = async (sid: string, id: string): Promise<RecordDoc> =>
+    (await db.doc(`seasons/${sid}/records/${id}`).get()).data() as RecordDoc;
+
+  /** An old season with one committed race and the Y9 shot record broken by its first form. */
+  async function finishedSeason(): Promise<{ from: string; breaker: Form }> {
+    const from = await freshSeason();
+    const forms = await y9Forms(from);
+    await call(fns.commitContest, { seasonId: from, contestId: CONTEST, placements: inOrder(forms) });
+    const before = await record(from, 'Y9__shot');
+    await call(fns.recordEntry, { seasonId: from, recordId: 'Y9__shot', currentScore: (before.standingScore ?? 0) + 1.5, currentForm: forms[0]!.id });
+    return { from, breaker: forms[0]! };
+  }
+
+  it('carries broken records forward, keeps the rest, and builds the new roster', async () => {
+    const { from, breaker } = await finishedSeason();
+    const oldShot = await record(from, 'Y9__shot');
+    const old100 = await record(from, 'Y9__100m');
+    const to = nextId();
+
+    const res = await call(fns.startSeason, { fromSeasonId: from, toSeasonId: to });
+    expect(res).toMatchObject({ ok: true, toSeasonId: to, recordsCarried: 1, forms: 32, contests: 100 });
+    expect(res.provisional).toEqual(expect.any(String));
+
+    const shot = await record(to, 'Y9__shot');
+    expect(shot).toMatchObject({
+      standingScore: oldShot.currentScore,
+      standingHolder: breaker.label,
+      standingYear: oldShot.currentYear,
+      currentScore: null,
+      currentForm: null,
+      currentYear: 2027,
+      doScore: 0,
+    });
+    const r100 = await record(to, 'Y9__100m');
+    expect(r100).toMatchObject({ standingScore: old100.standingScore, standingHolder: old100.standingHolder, standingYear: old100.standingYear });
+
+    const cfg = (await db.doc(`seasons/${to}`).get()).data() as SeasonConfig;
+    expect(cfg).toMatchObject({ id: to, status: 'active', label: 'MGS Sports Day 2027', previousSeasonId: from });
+    expect(cfg.startedAt).toEqual(expect.any(Number));
+    const y10 = (await db.collection(`seasons/${to}/forms`).where('year', '==', 'Y10').get()).docs.map((d) => d.id);
+    expect(y10).toContain('Y10-AAGPH'); // the 2026 Y9 pairs move up
+    expect((await contest(to, CONTEST)).status).toBe('outstanding');
+    expect((await standings(to)).progress.committed).toBe(0);
+  });
+
+  it('archives the old season: its results stay readable but can never change', async () => {
+    const { from } = await finishedSeason();
+    const before = table(await standings(from));
+    await call(fns.startSeason, { fromSeasonId: from, toSeasonId: nextId() });
+
+    expect((await db.doc(`seasons/${from}`).get()).get('status')).toBe('archived');
+    expect((await contest(from, CONTEST)).status).toBe('committed');
+    expect(table(await standings(from))).toEqual(before);
+
+    const forms = await y9Forms(from);
+    const refused = { code: 'failed-precondition' };
+    await expect(call(fns.commitContest, { seasonId: from, contestId: 'Y9__200m__A', placements: inOrder(forms) })).rejects.toMatchObject(refused);
+    await expect(call(fns.voidContest, { seasonId: from, contestId: CONTEST, reason: 'x' })).rejects.toMatchObject(refused);
+    await expect(call(fns.recordEntry, { seasonId: from, recordId: 'Y9__100m', currentScore: 10 })).rejects.toMatchObject(refused);
+    await expect(call(fns.seedSeason, { seasonId: from, force: true })).rejects.toMatchObject(refused);
+  });
+
+  it("a reset of the new season keeps its carried-forward records and never touches the old season's submissions", async () => {
+    const { from } = await finishedSeason();
+    const to = nextId();
+    await call(fns.startSeason, { fromSeasonId: from, toSeasonId: to });
+    const carried = await record(to, 'Y9__shot');
+    await db.doc(`submissions/${from}__dev1__${CONTEST}`).set({ seasonId: from, contestId: CONTEST, status: 'committed' });
+    await db.doc(`submissions/${to}__dev1__${CONTEST}`).set({ seasonId: to, contestId: CONTEST, status: 'pending' });
+
+    await call(fns.seedSeason, { seasonId: to, force: true });
+
+    expect((await record(to, 'Y9__shot')).standingScore).toBe(carried.standingScore);
+    expect((await db.doc(`seasons/${to}`).get()).get('previousSeasonId')).toBe(from);
+    expect((await db.doc(`submissions/${from}__dev1__${CONTEST}`).get()).exists).toBe(true);
+    expect((await db.doc(`submissions/${to}__dev1__${CONTEST}`).get()).exists).toBe(false);
+  });
+
+  it('refuses a season with no roster, an existing season without force, and non-admins', async () => {
+    const { from } = await finishedSeason();
+    await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: '2099' })).rejects.toMatchObject({ code: 'failed-precondition' });
+    await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: from })).rejects.toMatchObject({ code: 'invalid-argument' });
+    await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: nextId() }, PREFECT)).rejects.toMatchObject({ code: 'permission-denied' });
+    const to = nextId();
+    await call(fns.startSeason, { fromSeasonId: from, toSeasonId: to });
+    await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: to })).rejects.toMatchObject({ code: 'already-exists' });
+    await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: to, force: true })).resolves.toMatchObject({ ok: true });
   });
 });

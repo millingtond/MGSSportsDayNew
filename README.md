@@ -110,14 +110,15 @@ Each sheet has the event/year header, fill-in instructions, the year's form-code
 "event best" box (form + name + time/distance for records), and big 1st–8th ranking rows per race. Typing a
 sheet back in maps directly to the admin **Contests** page. Re-run `pnpm sheets` whenever the roster changes.
 
-## Running a new year (no code changes)
+## Running a new year
 
-In the admin app: edit the **roster** (Year 9/10 tutor-pair codes change yearly; Year 7/8 are always
-`B D E H J L S W`), adjust the **scoring ladder** if needed, **roll records forward**, generate new
-**station QR codes**, and update the **admin list**. Then `firebase deploy` only if code changed.
+Follow **RUNBOOK.md → New season**. In short, you:
+1. add the year's confirmed forms to `SEASON_ROSTERS` in `tools/seed/src/data.ts`;
+2. press **Prepare 2027** on the admin dashboard, which carries the records forward and archives the old year;
+3. rehearse with `?season=2027`;
+4. change the one `SEASON_ID` in `packages/config-types/src/index.ts`, then deploy.
 
-> The seed currently ships the 2025 structure as a working default. For 2026, send the real Year 9 codes
-> (and any Year 10 changes) — edit `tools/seed/src/data.ts` or just change them in the admin roster editor.
+The scoring ladder and the admin list are edited in the admin app as before.
 
 ## Plan
 

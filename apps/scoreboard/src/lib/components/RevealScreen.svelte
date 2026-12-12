@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { displayYear } from '@mgs/firebase';
   import type { Standings } from '@mgs/config-types';
   import { sortByPos, chipStyle } from '@mgs/ui';
   import { YEAR_ORDER, YEAR_META } from '../season.svelte';
@@ -45,7 +46,7 @@
 <div class="reveal">
   {#key cKey}<Confetti count={isFull ? 240 : 130} />{/key}
   <div class="crest"><Crest decorative /></div>
-  <p class="kicker">MGS Sports Day 2026 · Champions</p>
+  <p class="kicker">MGS Sports Day {displayYear()} · Champions</p>
 
   {#if isFull && champion}
     <div class="champ">

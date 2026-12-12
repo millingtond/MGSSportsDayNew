@@ -10,7 +10,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { buildForms } from './data';
+import { buildForms, SEASON_ID } from './data';
 
 const PROJECT = process.env.GCLOUD_PROJECT || 'mgssportsday-55624';
 const REGION = 'europe-west2';
@@ -62,16 +62,16 @@ async function callFn(name: string, data: unknown, idToken: string): Promise<unk
 
 type FormStandingLite = { regularPoints: number; bonusPoints: number; total: number; yearPos: number };
 async function standingsFor(formId: string): Promise<FormStandingLite> {
-  const snap = await db.doc('standings/2026').get();
+  const snap = await db.doc(`standings/${SEASON_ID}`).get();
   const data = snap.data() as { forms: Record<string, FormStandingLite> };
   return data.forms[formId]!;
 }
 async function progress(): Promise<{ committed: number; total: number }> {
-  const snap = await db.doc('standings/2026').get();
+  const snap = await db.doc(`standings/${SEASON_ID}`).get();
   return (snap.data() as { progress: { committed: number; total: number } }).progress;
 }
 async function broken(): Promise<{ recordId: string }[]> {
-  const snap = await db.doc('standings/2026').get();
+  const snap = await db.doc(`standings/${SEASON_ID}`).get();
   return (snap.data() as { records: { broken: { recordId: string }[] } }).records.broken;
 }
 
@@ -84,13 +84,13 @@ async function main(): Promise<void> {
   const winner = y9[0]!.id;
   const placements = y9.map((f, i) => ({ formId: f.id, position: i + 1 }));
 
-  await callFn('commitContest', { seasonId: '2026', contestId: 'Y9__100m__A', placements }, idToken);
+  await callFn('commitContest', { seasonId: SEASON_ID, contestId: 'Y9__100m__A', placements }, idToken);
   let w = await standingsFor(winner);
   check('commit: A-string winner scores 31', w.regularPoints === 31, `got ${w.regularPoints}`);
   check('commit: winner is 1st in year', w.yearPos === 1, `got ${w.yearPos}`);
   check('commit: progress incremented', (await progress()).committed >= 1);
 
-  await callFn('recordEntry', { seasonId: '2026', recordId: 'Y9__shot', currentScore: 13.0, currentForm: winner }, idToken);
+  await callFn('recordEntry', { seasonId: SEASON_ID, recordId: 'Y9__shot', currentScore: 13.0, currentForm: winner }, idToken);
   w = await standingsFor(winner);
   check('record beat (13.0 > 11.5m): +2 bonus', w.bonusPoints === 2, `got ${w.bonusPoints}`);
   check('record beat: total = 33', w.total === 33, `got ${w.total}`);
@@ -98,19 +98,19 @@ async function main(): Promise<void> {
 
   let rejected = false;
   try {
-    await callFn('commitContest', { seasonId: '2026', contestId: 'Y9__100m__A', placements }, idToken);
+    await callFn('commitContest', { seasonId: SEASON_ID, contestId: 'Y9__100m__A', placements }, idToken);
   } catch {
     rejected = true;
   }
   check('correcting a committed contest with no reason is rejected', rejected);
 
-  await callFn('voidContest', { seasonId: '2026', contestId: 'Y9__100m__A', reason: 'itest void' }, idToken);
+  await callFn('voidContest', { seasonId: SEASON_ID, contestId: 'Y9__100m__A', reason: 'itest void' }, idToken);
   w = await standingsFor(winner);
   check('void: regular points removed', w.regularPoints === 0, `got ${w.regularPoints}`);
   check('void: record bonus still stands (total = 2)', w.total === 2, `got ${w.total}`);
 
   // restore for a clean state
-  await callFn('unvoidContest', { seasonId: '2026', contestId: 'Y9__100m__A' }, idToken);
+  await callFn('unvoidContest', { seasonId: SEASON_ID, contestId: 'Y9__100m__A' }, idToken);
 
   console.log(failures ? `\n✗ ${failures} check(s) FAILED\n` : '\n✓ ALL INTEGRATION CHECKS PASSED\n');
   process.exit(failures ? 1 : 0);

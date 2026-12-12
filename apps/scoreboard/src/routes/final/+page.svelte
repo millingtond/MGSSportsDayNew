@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { displayYear } from '@mgs/firebase';
   import { onMount } from 'svelte';
   import { sortByPos, chipStyle } from '@mgs/ui';
   import { season, startSeason, allForms, formsForYear, YEAR_ORDER, YEAR_META } from '$lib/season.svelte';
@@ -21,7 +22,7 @@
   }
 </script>
 
-<svelte:head><title>Final Results — MGS Sports Day 2026</title></svelte:head>
+<svelte:head><title>Final Results — MGS Sports Day {displayYear()}</title></svelte:head>
 
 {#if mode === 'suspense'}
   <SuspenseScreen message={season.control?.message} />
@@ -33,7 +34,7 @@
       <div class="ht">
         <div class="eyebrow">Manchester Grammar School</div>
         <h1>Final Results</h1>
-        <div class="sub">MGS Sports Day 2026{#if mode !== 'revealed' && hasResults}{' · provisional'}{/if}</div>
+        <div class="sub">MGS Sports Day {displayYear()}{#if mode !== 'revealed' && hasResults}{' · provisional'}{/if}</div>
       </div>
       <button class="print" onclick={() => window.print()} title="Print this sheet">🖨 Print</button>
     </header>

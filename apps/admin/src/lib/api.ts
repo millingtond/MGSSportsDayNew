@@ -91,6 +91,28 @@ export function seedSeason(force = false): Promise<SeedResult> {
   return callable<{ force: boolean; seasonId: string }, SeedResult>('seedSeason')({ force, seasonId: getSeasonId() }).then((r) => r.data);
 }
 
+export interface StartSeasonResult {
+  ok: boolean;
+  fromSeasonId: string;
+  toSeasonId: string;
+  forms: number;
+  contests: number;
+  records: number;
+  recordsCarried: number;
+  provisional: string | null;
+}
+/**
+ * Roll forward: create the next season from its roster, carry the records over, and ARCHIVE the
+ * live season (read-only). The boards stay on the live season until SEASON_ID changes in code.
+ */
+export function startSeason(toSeasonId: string, force = false): Promise<StartSeasonResult> {
+  return callable<{ fromSeasonId: string; toSeasonId: string; force: boolean }, StartSeasonResult>('startSeason')({
+    fromSeasonId: getSeasonId(),
+    toSeasonId,
+    force,
+  }).then((r) => r.data);
+}
+
 export function addAdmin(email: string): Promise<{ ok: boolean; uid: string }> {
   return callable<{ email: string }, { ok: boolean; uid: string }>('addAdmin')({ email }).then((r) => r.data);
 }

@@ -8,7 +8,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { computeStandings } from '@mgs/scoring';
-import { buildForms, EVENTS, buildSeasonConfig, RECORDS } from './data';
+import { buildForms, EVENTS, buildSeasonConfig, RECORDS, SEASON_ID } from './data';
 import type { Contest, Placement, RecordDoc } from '@mgs/config-types';
 
 initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'mgssportsday-55624' });
@@ -54,7 +54,7 @@ EVENTS.forEach((ev, evIdx) => {
 const records: RecordDoc[] = RECORDS.map((r, i) => {
   if (i % 9 !== 0 || r.standingScore == null) return r;
   const better = r.units === 'second' ? r.standingScore - 0.3 : r.standingScore + 0.3;
-  return { ...r, currentScore: Math.round(better * 100) / 100, currentForm: formsByYear[r.year]?.[0]?.id ?? null, currentYear: 2026 };
+  return { ...r, currentScore: Math.round(better * 100) / 100, currentForm: formsByYear[r.year]?.[0]?.id ?? null, currentYear: Number(SEASON_ID) };
 });
 
 const st = computeStandings({ contests, records, forms, config });
@@ -64,18 +64,18 @@ st.computedAt = Date.now();
 // Events / Records views and the admin app agree with the board.
 for (let i = 0; i < contests.length; i += 400) {
   const batch = db.batch();
-  for (const c of contests.slice(i, i + 400)) batch.set(db.doc(`seasons/2026/contests/${c.id}`), c);
+  for (const c of contests.slice(i, i + 400)) batch.set(db.doc(`seasons/${SEASON_ID}/contests/${c.id}`), c);
   await batch.commit();
 }
 {
   const batch = db.batch();
-  for (const r of records) batch.set(db.doc(`seasons/2026/records/${r.id}`), r);
+  for (const r of records) batch.set(db.doc(`seasons/${SEASON_ID}/records/${r.id}`), r);
   await batch.commit();
 }
 
 await Promise.all([
-  db.doc('standings/2026').set(st),
-  db.doc('control/2026').set({ seasonId: '2026', mode: 'live', message: null, revealScope: null, updatedAt: Date.now(), updatedBy: 'pop' }),
+  db.doc(`standings/${SEASON_ID}`).set(st),
+  db.doc(`control/${SEASON_ID}`).set({ seasonId: SEASON_ID, mode: 'live', message: null, revealScope: null, updatedAt: Date.now(), updatedBy: 'pop' }),
 ]);
 
 const athYears = Object.entries(st.athletes?.byYear ?? {}).map(([y, a]) => `${y}:${a.length}`);

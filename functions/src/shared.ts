@@ -32,6 +32,17 @@ export function actorName(req: CallableRequest): string {
   return (t?.name as string) || (t?.email as string) || req.auth?.uid || 'admin';
 }
 
+/**
+ * Refuse any change to an archived (past) season: its results are history. Seasons with no
+ * config doc yet (being created) are writable.
+ */
+export async function assertSeasonWritable(seasonId: string): Promise<void> {
+  const snap = await db.doc(`seasons/${seasonId}`).get();
+  if (snap.exists && snap.get('status') === 'archived') {
+    throw new HttpsError('failed-precondition', `Season ${seasonId} is archived and read-only.`);
+  }
+}
+
 /** Validate a placements array from the client. Rejects duplicates and bad shapes. */
 export function validatePlacements(raw: unknown): Placement[] {
   if (!Array.isArray(raw) || raw.length === 0) {

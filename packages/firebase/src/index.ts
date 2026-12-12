@@ -7,6 +7,7 @@
  * Set VITE_USE_EMULATORS=1 in an app's dev env to talk to the local emulator suite.
  */
 
+import { SEASON_ID, seasonYear } from '@mgs/config-types';
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
@@ -35,7 +36,8 @@ export const firebaseConfig = {
 };
 
 export const REGION = 'europe-west2';
-export const SEASON_ID = '2026'; // the LIVE season
+// The LIVE season. Defined once in @mgs/config-types; change it there at rollover.
+export { SEASON_ID };
 
 /**
  * The active season for THIS browser session. Normally the live `SEASON_ID`, but a
@@ -54,6 +56,10 @@ export function getSeasonId(): string {
     _seasonId = SEASON_ID;
   }
   return _seasonId;
+}
+/** The year to print for this session's season: '2026', or '2027' for a `?season=2027-dryrun`. */
+export function displayYear(): string {
+  return seasonYear(getSeasonId());
 }
 /** True when running against a non-live (dry-run / rehearsal) season. */
 export function isDryRun(): boolean {

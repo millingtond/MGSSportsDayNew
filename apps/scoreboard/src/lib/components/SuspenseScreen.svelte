@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { displayYear } from '@mgs/firebase';
   import Crest from './Crest.svelte';
   let { message = null }: { message?: string | null } = $props();
 </script>
@@ -6,7 +7,7 @@
 <div class="suspense">
   <div class="halo"></div>
   <div class="crest"><Crest decorative /></div>
-  <p class="kicker">Manchester Grammar School · Sports Day 2026</p>
+  <p class="kicker">Manchester Grammar School · Sports Day {displayYear()}</p>
   <div class="lock">🔒</div>
   <h1>{message ?? 'Scores under wraps'}</h1>
   <p class="lead">We're keeping the latest results a secret for a moment…</p>

@@ -9,7 +9,23 @@ export type Discipline = 'track' | 'field';
 export type RecordUnits = 'second' | 'metre';
 export type ContestStatus = 'outstanding' | 'committed' | 'void';
 export type SubmissionStatus = 'pending' | 'committed' | 'superseded' | 'rejected' | 'clarify';
-export type SeasonStatus = 'active' | 'locked';
+// 'archived' = a past season, read-only: the commit gate refuses any change to it. Set by the
+// startSeason callable when the next season is prepared.
+export type SeasonStatus = 'active' | 'locked' | 'archived';
+
+// ---------------------------------------------------------------------------
+// The live season: the ONE place to change at rollover (see RUNBOOK, "New season").
+// Every app, the Cloud Functions and the seed tooling read it from here.
+// ---------------------------------------------------------------------------
+export const SEASON_ID = '2026';
+
+/**
+ * The calendar year a season id stands for: '2026' -> '2026', '2027-dryrun' -> '2027'.
+ * Ids that don't start with a year (test seasons) come back unchanged.
+ */
+export function seasonYear(seasonId: string): string {
+  return /^(\d{4})/.exec(seasonId)?.[1] ?? seasonId;
+}
 
 // ---------------------------------------------------------------------------
 // Config (lives under seasons/{seasonId})
@@ -83,6 +99,12 @@ export interface SeasonConfig {
   scoring: ScoringConfig;
   turnout: TurnoutConfig;
   participation: ParticipationConfig;
+  /** The season this one was rolled forward from (set by startSeason). */
+  previousSeasonId?: string;
+  /** When startSeason created this season (epoch ms). A reset keeps it. */
+  startedAt?: number;
+  /** When the season was archived (epoch ms). */
+  archivedAt?: number;
 }
 
 // ---------------------------------------------------------------------------

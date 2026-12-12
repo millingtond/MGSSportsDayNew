@@ -1,5 +1,5 @@
 /**
- * MGS Sports Day seed data for season 2026.
+ * MGS Sports Day seed data: the season rosters, events, schedule and the base records.
  *
  * Everything here is editable config (a teacher re-configures each year in the admin
  * UI). It is seeded with the real 2025 structure so the platform has a faithful,
@@ -11,9 +11,11 @@
  */
 
 import type { YearGroup, Form, EventDef, SeasonConfig, RecordDoc, Contest, ScheduleSlot } from '@mgs/config-types';
+import { SEASON_ID, seasonYear } from '@mgs/config-types';
 import { makeDefaultScoring } from '@mgs/scoring';
 
-export const SEASON_ID = '2026';
+// The live season id is defined once, in @mgs/config-types.
+export { SEASON_ID };
 
 // ---- year groups -------------------------------------------------------------
 // Accent colours echo the 2025 record-sheet tab colours, deepened to pass WCAG AA.
@@ -25,15 +27,56 @@ export const YEAR_GROUPS: YearGroup[] = [
   { id: 'Y10', label: 'Year 10', order: 4, colour: '#1e7a78' }, // teal
 ];
 
-// ---- forms (32) --------------------------------------------------------------
-// Y7/Y8 are single letters (fixed every year); Y9/Y10 are tutor-code pairs.
-// These are the CONFIRMED 2026 form codes.
-const FORM_CODES: Record<string, string[]> = {
-  Y7: ['B', 'D', 'E', 'H', 'J', 'L', 'S', 'W'],
-  Y8: ['B', 'D', 'E', 'H', 'J', 'L', 'S', 'W'],
+// ---- forms (32 per season) ---------------------------------------------------
+// Y7/Y8 are single letters (fixed every year); Y9/Y10 are tutor-code pairs. Each cohort moves up
+// a year, so a season's Y10 is usually last season's Y9, but Y9 is re-paired every year and has
+// to be confirmed with the school.
+const LETTERS = ['B', 'D', 'E', 'H', 'J', 'L', 'S', 'W'];
+
+/** One season's roster. `provisional` explains anything not yet confirmed (shown to the admin). */
+export interface SeasonRoster {
+  forms: Record<string, string[]>;
+  eventDate: string; // 'YYYY-MM-DD' — Sports Day itself; now/next stays dormant until then
+  provisional?: string;
+}
+
+const FORMS_2026: Record<string, string[]> = {
+  // These are the CONFIRMED 2026 form codes.
+  Y7: LETTERS,
+  Y8: LETTERS,
   Y9: ['AAG/PH', 'DAB/MWB', 'DPS/SL', 'EAN/FEH', 'JD/NWD', 'JPB/JPJ', 'LJM/MW', 'LT/SJL'],
   Y10: ['ABD/MF', 'AC/SJW', 'AW/JLM', 'DS/MAN', 'DWI/JLL', 'FCB/RTW', 'HFB/RMC', 'MPC/SG'],
 };
+
+/**
+ * Every season the platform knows how to set up. To prepare a new season, add its entry here
+ * (confirmed form codes + date), deploy the functions, then use Admin → Dashboard → Seasons.
+ */
+export const SEASON_ROSTERS: Record<string, SeasonRoster> = {
+  '2026': { forms: FORMS_2026, eventDate: '2026-07-01' },
+  '2027': {
+    forms: {
+      Y7: LETTERS,
+      Y8: LETTERS,
+      // PLACEHOLDERS: the 2027 Y9 tutor pairs aren't known yet. Replace before the season.
+      Y9: ['TBC1', 'TBC2', 'TBC3', 'TBC4', 'TBC5', 'TBC6', 'TBC7', 'TBC8'],
+      // Assumed: the 2026 Y9 pairs move up unchanged. Confirm with the school.
+      Y10: FORMS_2026.Y9!,
+    },
+    eventDate: '2027-07-01', // PLACEHOLDER date — confirm
+    provisional: 'Y9 form codes are placeholders (TBC1–TBC8), Y10 assumes the 2026 Y9 pairs move up unchanged, and the date is a placeholder.',
+  },
+};
+
+/** True when the registry has a roster for this season's year ('2027', '2027-dryrun', …). */
+export function hasRoster(seasonId: string): boolean {
+  return seasonYear(seasonId) in SEASON_ROSTERS;
+}
+
+/** The roster for a season id; ids with no entry of their own (tests) fall back to the live season. */
+export function rosterFor(seasonId: string = SEASON_ID): SeasonRoster {
+  return SEASON_ROSTERS[seasonYear(seasonId)] ?? SEASON_ROSTERS[SEASON_ID]!;
+}
 
 // 8 distinct chip colours, reused per year (the label disambiguates in whole-school view).
 // Each passes AA with white text. Keep in step with FORM_PALETTE in packages/ui/src/index.ts.
@@ -43,11 +86,12 @@ export function formId(year: string, code: string): string {
   return `${year}-${code.replace(/[^A-Za-z0-9]/g, '')}`;
 }
 
-export function buildForms(): Form[] {
+export function buildForms(seasonId: string = SEASON_ID): Form[] {
+  const codes = rosterFor(seasonId).forms;
   const forms: Form[] = [];
   for (const yg of YEAR_GROUPS) {
     const yearNum = yg.id.replace('Y', '');
-    FORM_CODES[yg.id]!.forEach((code, i) => {
+    codes[yg.id]!.forEach((code, i) => {
       forms.push({
         id: formId(yg.id, code),
         year: yg.id,
@@ -197,10 +241,10 @@ export const RECORDS: RecordDoc[] = [
 ];
 
 // ---- season config -----------------------------------------------------------
-export function buildSeasonConfig(): SeasonConfig {
+export function buildSeasonConfig(seasonId: string = SEASON_ID): SeasonConfig {
   return {
-    id: SEASON_ID,
-    label: 'MGS Sports Day 2026',
+    id: seasonId,
+    label: `MGS Sports Day ${seasonYear(seasonId)}`,
     status: 'active',
     configVersion: 1,
     strings: ['A', 'B', 'C'],
@@ -216,7 +260,11 @@ export function buildSeasonConfig(): SeasonConfig {
 
 // ---- schedule / timetable ----------------------------------------------------
 // Transcribed from the MGS Sports Day running order. Times are minutes-since-midnight.
-export const SCHEDULE_EVENT_DATE = '2026-07-01'; // Sports Day — now/next stays dormant until this date.
+export const SCHEDULE_EVENT_DATE = rosterFor(SEASON_ID).eventDate; // live season's Sports Day
+/** Sports Day's date for a season — now/next stays dormant until then. */
+export function eventDateFor(seasonId: string = SEASON_ID): string {
+  return rosterFor(seasonId).eventDate;
+}
 const FIELD_AREA: Record<string, string> = {
   highJump: 'Sports Hall',
   longJump: 'Long Jump Pits',

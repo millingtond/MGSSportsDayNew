@@ -24,6 +24,7 @@ import {
   getDoc,
 } from 'firebase/firestore';
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/functions';
+import { SEASON_ID } from './data';
 
 const PROJECT = process.env.GCLOUD_PROJECT || 'mgssportsday-55624';
 const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
@@ -85,12 +86,12 @@ async function main(): Promise<void> {
   check('prefect signed in', !!uid);
 
   // Valid submission (matches the rules: claim-matched, in-scope event, consistent id).
-  const subId = `2026__rulesdev__Y9__100m__A`;
+  const subId = `${SEASON_ID}__rulesdev__Y9__100m__A`;
   // Each run signs in as a NEW anonymous prefect, so clear the previous run's doc (owned by an
   // older uid) or this create would really be an update of someone else's submission.
   await adb.doc(`submissions/${subId}`).delete();
   await setDoc(doc(db, 'submissions', subId), {
-    seasonId: '2026',
+    seasonId: SEASON_ID,
     contestId: 'Y9__100m__A',
     year: 'Y9',
     event: '100m',
@@ -116,14 +117,14 @@ async function main(): Promise<void> {
 
   // The prefect must NOT be able to write scored data.
   await expectDenied('prefect CANNOT write a contest', () =>
-    setDoc(doc(db, 'seasons/2026/contests/Y9__100m__A'), { status: 'committed', placements: [] }),
+    setDoc(doc(db, `seasons/${SEASON_ID}/contests/Y9__100m__A`), { status: 'committed', placements: [] }),
   );
   await expectDenied('prefect CANNOT write standings', () =>
-    setDoc(doc(db, 'standings/2026'), { hacked: true }),
+    setDoc(doc(db, `standings/${SEASON_ID}`), { hacked: true }),
   );
   await expectDenied('prefect CANNOT submit an out-of-scope event (200m)', () =>
-    setDoc(doc(db, 'submissions', '2026__rulesdev__Y9__200m__A'), {
-      seasonId: '2026',
+    setDoc(doc(db, 'submissions', `${SEASON_ID}__rulesdev__Y9__200m__A`), {
+      seasonId: SEASON_ID,
       contestId: 'Y9__200m__A',
       year: 'Y9',
       event: '200m',

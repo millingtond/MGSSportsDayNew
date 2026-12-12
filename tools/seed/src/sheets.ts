@@ -4,14 +4,16 @@
  * their own page — from the canonical season data, so the legends match the live roster.
  *
  * Run: pnpm --filter @mgs/seed run sheets
- * Output: print/MGS-SportsDay-2026-Backup-Sheets.html  (open in a browser → Print / Save as PDF)
+ * Output: print/MGS-SportsDay-<year>-Backup-Sheets.html  (open in a browser → Print / Save as PDF)
  */
 
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { EventDef, Form, YearGroup } from '@mgs/config-types';
-import { YEAR_GROUPS, EVENTS, buildForms } from './data';
+import { YEAR_GROUPS, EVENTS, buildForms, SEASON_ID } from './data';
+
+const SEASON_YEAR = SEASON_ID; // printed on every sheet
 
 function contrast(hex: string): string {
   const h = hex.replace('#', '');
@@ -77,7 +79,7 @@ function sheet(year: YearGroup, ev: EventDef, s: string, forms: Form[], pageNo: 
   return `<section class="sheet" style="--accent:${year.colour}">
   <header class="band">
     <div class="band-top">
-      <span class="logo">${crest(16, '#ffffff')} MGS SPORTS DAY 2026</span>
+      <span class="logo">${crest(16, '#ffffff')} MGS SPORTS DAY ${SEASON_YEAR}</span>
       <span class="backup-tag">PAPER BACKUP</span>
     </div>
     <div class="band-main">
@@ -129,7 +131,7 @@ function cover(order: 'year' | 'station', total: number): string {
   const subtitle = order === 'year' ? 'Paper Backup — organised by Year Group' : 'Paper Backup — organised by Event / Station';
   return `<section class="sheet cover">
     <div class="cover-mark">🏆</div>
-    <h1>MGS Sports Day 2026</h1>
+    <h1>MGS Sports Day ${SEASON_YEAR}</h1>
     <h2>${subtitle}</h2>
     <p class="cover-lede">A complete set of handwriting sheets — <b>one per race</b> (every A, B and C heat on its own page) — to run scoring on paper if phones, signal, or the live system are unavailable.</p>
     <div class="cover-steps">
@@ -158,7 +160,7 @@ function buildHtml(order: 'year' | 'station'): string {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>MGS Sports Day 2026 — Paper Backup Sheets</title>
+<title>MGS Sports Day ${SEASON_YEAR} — Paper Backup Sheets</title>
 <style>
   @page { size: A4 portrait; margin: 0; }
   :root { --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; }
@@ -278,7 +280,7 @@ function buildFinalResults(): string {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>MGS Sports Day 2026 — Final Results</title>
+<title>MGS Sports Day ${SEASON_YEAR} — Final Results</title>
 <style>
   @page { size: A4 portrait; margin: 0; }
   :root { --ink:#0f172a; --muted:#64748b; --line:#cbd5e1; }
@@ -321,7 +323,7 @@ function buildFinalResults(): string {
 <body>
   <section class="sheet">
     <header class="band">
-      <div class="band-top"><span class="logo">${crest(18, '#ffffff')} MGS SPORTS DAY 2026</span><span class="backup-tag">PRESENTATION</span></div>
+      <div class="band-top"><span class="logo">${crest(18, '#ffffff')} MGS SPORTS DAY ${SEASON_YEAR}</span><span class="backup-tag">PRESENTATION</span></div>
       <div class="band-main"><h1>Final Results</h1><span class="disc">Champions</span></div>
     </header>
     <p class="intro">Fill in the winning forms as each result is confirmed — first by year group, then the overall whole-school champions.</p>
@@ -332,7 +334,7 @@ function buildFinalResults(): string {
     </section>
     <footer class="foot">
       <span class="brandfoot">${crest(13)} Manchester Grammar School</span>
-      <span class="pageno">Final Results · 2026</span>
+      <span class="pageno">Final Results · ${SEASON_YEAR}</span>
     </footer>
   </section>
 </body>
@@ -341,7 +343,7 @@ function buildFinalResults(): string {
 
 function indexHtml(): string {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><title>MGS Sports Day 2026 — Print Hub</title>
+<html lang="en"><head><meta charset="utf-8" /><title>MGS Sports Day ${SEASON_YEAR} — Print Hub</title>
 <style>
   body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; color: #0f172a;
     background: linear-gradient(160deg, #eef2f9, #e3e9f5); min-height: 100vh; }
@@ -361,7 +363,7 @@ function indexHtml(): string {
   .apps a { color: #2563eb; font-weight: 600; }
 </style></head>
 <body><div class="wrap">
-  <h1>🏆 MGS Sports Day 2026 — Print Hub</h1>
+  <h1>🏆 MGS Sports Day ${SEASON_YEAR} — Print Hub</h1>
   <p class="lede">Printable paper backup result sheets. Open a pack, then Print → A4 (or Save as PDF).</p>
   <div class="cards">
     <a class="card" href="./backup-by-year.html"><span class="tag">For the tent</span><h3>By Year Group</h3><p>Every race sheet grouped Year 7 → 10, each year's events (and A/B/C heats) together.</p></a>

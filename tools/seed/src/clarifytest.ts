@@ -20,6 +20,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInAnonymously } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc } from 'firebase/firestore';
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/functions';
+import { SEASON_ID } from './data';
 
 const PROJECT = process.env.GCLOUD_PROJECT || 'mgssportsday-55624';
 const REGION = 'europe-west2';
@@ -28,7 +29,7 @@ const AUTH_BASE = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
 const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
 
 const CONTEST = 'Y9__200m__A'; // a contest itest never touches, so this test stands alone
-const SUB_ID = '2026__clarifydev__Y9__200m__A';
+const SUB_ID = `${SEASON_ID}__clarifydev__Y9__200m__A`;
 const PLACEMENTS = [
   { formId: 'Y9-JLLDWI', position: 1 },
   { formId: 'Y9-OLSNJS', position: 2 },
@@ -100,7 +101,7 @@ connectFunctionsEmulator(fns, '127.0.0.1', 5001);
 
 function prefectSubmission(uid: string, attemptId: string) {
   return {
-    seasonId: '2026',
+    seasonId: SEASON_ID,
     contestId: CONTEST,
     year: 'Y9',
     event: '200m',
@@ -157,11 +158,11 @@ async function main(): Promise<void> {
   // A prefect must NOT be able to send a submission back (admins only).
   const prefectToken = await auth.currentUser!.getIdToken();
   await expectDenied('prefect CANNOT call requestClarification', () =>
-    callFn('requestClarification', { seasonId: '2026', submissionId: SUB_ID, message: 'nope' }, prefectToken),
+    callFn('requestClarification', { seasonId: SEASON_ID, submissionId: SUB_ID, message: 'nope' }, prefectToken),
   );
 
   // 2) Admin sends it back with a question -> status 'clarify' + message stored.
-  await callFn('requestClarification', { seasonId: '2026', submissionId: SUB_ID, message: 'Confirm the 2nd-place form' }, idToken);
+  await callFn('requestClarification', { seasonId: SEASON_ID, submissionId: SUB_ID, message: 'Confirm the 2nd-place form' }, idToken);
   let s = await readSub();
   check('requestClarification set status = clarify', s.status === 'clarify', `got ${s.status}`);
   check('clarification message stored', s.clarification?.message === 'Confirm the 2nd-place form');
@@ -175,20 +176,20 @@ async function main(): Promise<void> {
   check('resubmit recorded the new attempt', (await getDoc(doc(cdb, 'submissions', SUB_ID))).data()?.clientSubmissionId === 'attempt2');
 
   // 4) Send back again, then commit the contest — the stale clarify is superseded, not left dangling.
-  await callFn('requestClarification', { seasonId: '2026', submissionId: SUB_ID, message: 'One more check' }, idToken);
+  await callFn('requestClarification', { seasonId: SEASON_ID, submissionId: SUB_ID, message: 'One more check' }, idToken);
   check('sent back again -> clarify', (await readSub()).status === 'clarify');
-  await callFn('commitContest', { seasonId: '2026', contestId: CONTEST, placements: PLACEMENTS, reason: 'clarifytest commit' }, idToken);
+  await callFn('commitContest', { seasonId: SEASON_ID, contestId: CONTEST, placements: PLACEMENTS, reason: 'clarifytest commit' }, idToken);
   s = await readSub();
   check('committing the contest supersedes the clarify submission', s.status === 'superseded', `got ${s.status}`);
   check('superseding clears the stale question', !s.clarification);
 
   // Empty message is rejected.
   await expectDenied('requestClarification rejects an empty message', () =>
-    callFn('requestClarification', { seasonId: '2026', submissionId: SUB_ID, message: '   ' }, idToken),
+    callFn('requestClarification', { seasonId: SEASON_ID, submissionId: SUB_ID, message: '   ' }, idToken),
   );
 
   // Tidy up: void the contest so the dev board isn't left with these throwaway points.
-  await callFn('voidContest', { seasonId: '2026', contestId: CONTEST, reason: 'clarifytest cleanup' }, idToken).catch(() => {});
+  await callFn('voidContest', { seasonId: SEASON_ID, contestId: CONTEST, reason: 'clarifytest cleanup' }, idToken).catch(() => {});
 
   console.log(failures ? `\n✗ ${failures} check(s) FAILED\n` : '\n✓ ALL CLARIFICATION CHECKS PASSED\n');
   process.exit(failures ? 1 : 0);

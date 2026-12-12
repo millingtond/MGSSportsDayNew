@@ -1,16 +1,66 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { data } from '$lib/data.svelte';
-  import { setControl, seedSeason, recomputeStandings } from '$lib/api';
+  import { setControl, seedSeason, recomputeStandings, startSeason, type StartSeasonResult } from '$lib/api';
   import { toast, errMessage } from '$lib/toast.svelte';
-  import { confirm } from '$lib/confirm.svelte';
+  import { confirm, confirmWithText } from '$lib/confirm.svelte';
   import { YEAR_ORDER, YEAR_META } from '$lib/helpers';
   import { exportStandingsCsv, exportArchiveJson } from '$lib/export';
   import { backup, backupNow, setAutoBackup } from '$lib/backup.svelte';
-  import { getSeasonId } from '@mgs/firebase';
+  import { getSeasonId, isDryRun, SEASON_ID } from '@mgs/firebase';
   import type { DisplayMode } from '@mgs/config-types';
 
   const seasonName = getSeasonId();
+
+  // ---- Seasons: roll forward to next year (once a year, after Sports Day) ----
+  const dryRun = isDryRun();
+  let nextSeason = $state(String((Number(SEASON_ID) || new Date().getFullYear()) + 1));
+  let rolling = $state(false);
+  let rolled = $state<StartSeasonResult | null>(null);
+  async function prepareNextSeason() {
+    const to = nextSeason.trim();
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(to) || to === SEASON_ID) {
+      toast.error('Enter the new season, e.g. 2027.');
+      return;
+    }
+    const ok = await confirmWithText(
+      {
+        title: `Prepare the ${to} season?`,
+        message: `This creates season ${to} from its form list, carries forward every record broken in ${SEASON_ID}, and ARCHIVES ${SEASON_ID}: its results can no longer be committed, corrected or voided. The public boards stay on ${SEASON_ID} until the live season is switched in code (RUNBOOK → New season).`,
+        confirmLabel: `Prepare ${to}`,
+      },
+      `START ${to}`,
+    );
+    if (!ok) return;
+    rolling = true;
+    try {
+      rolled = await startSeason(to);
+      toast.success(`Season ${to} prepared: ${rolled.recordsCarried} record${rolled.recordsCarried === 1 ? '' : 's'} carried forward; ${SEASON_ID} archived.`);
+    } catch (e) {
+      if ((e as { code?: string })?.code === 'functions/already-exists') {
+        const again = await confirmWithText(
+          {
+            title: `Rebuild the ${to} season?`,
+            message: `Season ${to} already exists. Rebuilding wipes its results, submissions and records and carries the ${SEASON_ID} records forward again.`,
+            confirmLabel: `Rebuild ${to}`,
+          },
+          `REBUILD ${to}`,
+        );
+        if (again) {
+          try {
+            rolled = await startSeason(to, true);
+            toast.success(`Season ${to} rebuilt.`);
+          } catch (e2) {
+            toast.error(errMessage(e2));
+          }
+        }
+      } else {
+        toast.error(errMessage(e));
+      }
+    } finally {
+      rolling = false;
+    }
+  }
 
   const std = $derived(data.standings);
   const progress = $derived(std?.progress ?? { committed: 0, total: 0, void: 0 });
@@ -316,9 +366,38 @@
   </p>
 </section>
 
+<!-- Seasons: once a year, roll forward to the next Sports Day -->
+{#if !dryRun}
+  <section class="card export-card seasons-card">
+    <div class="section-title">🗓️ Seasons</div>
+    <p class="muted" style="margin:0;">
+      Live season: <b>{SEASON_ID}</b>{#if data.config?.status === 'archived'}{' · '}<span class="tag off">archived, read-only</span>{/if}.
+      After Sports Day, prepare next year's season here: it carries every broken record forward and archives
+      {SEASON_ID} for the Hall of Fame. Then switch the live season in code and deploy (RUNBOOK → New season).
+    </p>
+    <div class="row-actions">
+      <div class="field" style="margin:0;">
+        <label for="next-season">Next season</label>
+        <input id="next-season" type="text" bind:value={nextSeason} maxlength="40" style="width:8rem;" />
+      </div>
+      <button class="btn" disabled={rolling} onclick={prepareNextSeason}>{rolling ? 'Preparing…' : `Prepare ${nextSeason.trim() || 'next'}…`}</button>
+    </div>
+    {#if rolled}
+      <p style="margin:0;">
+        ✓ Season <b>{rolled.toSeasonId}</b> is ready: {rolled.forms} forms, {rolled.contests} contests, {rolled.records} records
+        ({rolled.recordsCarried} carried forward from {rolled.fromSeasonId}).
+        <a href="/?season={rolled.toSeasonId}" data-sveltekit-reload>Rehearse {rolled.toSeasonId} →</a>
+      </p>
+      {#if rolled.provisional}<p class="warn-note" style="margin:0;">⚠ Not final yet: {rolled.provisional}</p>{/if}
+    {/if}
+  </section>
+{/if}
+
 <style>
   .setup-card { padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-start; border: 2px solid color-mix(in srgb, var(--brand) 35%, transparent); }
   .setup-card p { margin: 0; max-width: 60ch; }
+  .seasons-card .row-actions { align-items: flex-end; }
+  .warn-note { color: var(--warn); font-weight: 600; }
   .control-card { padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; border-width: 2px; border-style: solid; }
   .control-card.live { border-color: color-mix(in srgb, var(--up) 30%, transparent); }
   .control-card.suspense { border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn-soft) 50%, var(--surface)); }

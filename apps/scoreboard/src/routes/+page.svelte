@@ -3,7 +3,7 @@
   import { browser } from '$app/environment';
   import { flip } from 'svelte/animate';
   import { sortByPos, rankDelta, timeAgo, chipStyle, formColour, formatMark } from '@mgs/ui';
-  import { isDryRun, getSeasonId } from '@mgs/firebase';
+  import { isDryRun, getSeasonId, displayYear } from '@mgs/firebase';
   import type { FormStanding } from '@mgs/config-types';
   import { season, startSeason, allForms, formsForYear, contestWinner, YEAR_ORDER, YEAR_META } from '$lib/season.svelte';
   import LeaderRow from '$lib/components/LeaderRow.svelte';
@@ -382,7 +382,7 @@
         <div class="mark"><Crest decorative /></div>
         <div>
           <div class="eyebrow-school">Manchester Grammar School</div>
-          <h1>Sports Day 2026</h1>
+          <h1>Sports Day {displayYear()}</h1>
           <div class="sub">Live scoreboard</div>
         </div>
       </div>

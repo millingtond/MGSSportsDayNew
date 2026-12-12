@@ -69,4 +69,25 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 
 ---
 
-*Built so a new year is just config edits: change the roster, roll records forward, print new QR cards. See the README for "Running a new year".*
+## 🗓️ New season (once a year, after Sports Day)
+
+Rolling 2026 → 2027 takes one data edit, one button and one one-line code change. Deploys are by Daniel.
+
+1. **Confirm the forms.** In `tools/seed/src/data.ts` → `SEASON_ROSTERS['2027']`, replace the Year 9
+   placeholders (`TBC1`–`TBC8`) with the real tutor pairs, and check Year 10 (assumed to be the 2026
+   Year 9 pairs) and the date. Delete the `provisional` line. Commit, push, deploy the functions.
+2. **Prepare the season.** Admin → Dashboard → **🗓️ Seasons** → *Prepare 2027* (type `START 2027`).
+   This creates 2027, carries every record broken in 2026 forward as the new standing record, and
+   **archives 2026**. From then on, 2026's results can't be committed, corrected or voided. Its board
+   stays exactly as it was, and the public boards still show 2026.
+3. **Rehearse.** Open all three apps with `?season=2027` (the DRY RUN stripe shows). Afterwards, reset
+   2027 from Admin → Config while still on `?season=2027`. A reset keeps the carried-forward records.
+4. **Go live.** Change `SEASON_ID` in `packages/config-types/src/index.ts` to `'2027'` (the only place
+   it lives). Run the gates, commit, push, then deploy hosting and functions. Then Admin → Dashboard →
+   **Recompute**. Every app, label and printout now says 2027.
+5. **Codes and admins.** Station QR codes are not tied to a season, so they keep working. Disable any
+   you no longer want, and print new ones if the stations changed.
+
+If the 2027 season ever needs rebuilding from scratch, repeat step 2. It asks you to type
+`REBUILD 2027` and wipes 2027 only.
+

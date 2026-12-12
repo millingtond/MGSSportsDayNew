@@ -9,6 +9,7 @@ import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { createHash } from 'node:crypto';
 import { recordDoScore } from '@mgs/scoring';
+import { SEASON_ID, seasonYear } from '@mgs/config-types';
 import type { Contest, ContestVersion, RecordDoc, Submission, SubmissionClarification } from '@mgs/config-types';
 import {
   db,
@@ -19,13 +20,17 @@ import {
   validatePlacements,
   writeAudit,
   recompute,
+  assertSeasonWritable,
 } from './shared';
 
 setGlobalOptions({ region: REGION, maxInstances: 10 });
 
-export { seedSeason, publishSchedule } from './seed';
+export { seedSeason, startSeason, publishSchedule } from './seed';
 
-const DEFAULT_SEASON = '2026';
+// The live season (defined once in @mgs/config-types). Callers may pass a rehearsal season id.
+const DEFAULT_SEASON = SEASON_ID;
+// Submissions from before seasonId was stamped on them belonged to the first live season.
+const LEGACY_SUBMISSION_SEASON = '2026';
 const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback);
 
@@ -36,6 +41,7 @@ export const commitContest = onCall(async (req: CallableRequest) => {
   const uid = requireAdmin(req);
   const name = actorName(req);
   const seasonId = str(req.data?.seasonId, DEFAULT_SEASON);
+  await assertSeasonWritable(seasonId); // an archived season's results are history
   const contestId = str(req.data?.contestId);
   const reason = str(req.data?.reason);
   const expectedVersion = req.data?.expectedVersion;
@@ -91,7 +97,7 @@ export const commitContest = onCall(async (req: CallableRequest) => {
     let touched = false;
     subs.forEach((s) => {
       // Only resolve submissions belonging to this season (dry-run isolation; legacy = live).
-      if ((s.get('seasonId') ?? DEFAULT_SEASON) !== seasonId) return;
+      if ((s.get('seasonId') ?? LEGACY_SUBMISSION_SEASON) !== seasonId) return;
       const st = s.get('status');
       if (st === 'pending') {
         batch.update(s.ref, { status: 'committed' });
@@ -117,6 +123,7 @@ export const voidContest = onCall(async (req: CallableRequest) => {
   const uid = requireAdmin(req);
   const name = actorName(req);
   const seasonId = str(req.data?.seasonId, DEFAULT_SEASON);
+  await assertSeasonWritable(seasonId); // an archived season's results are history
   const contestId = str(req.data?.contestId);
   const reason = str(req.data?.reason);
   if (!contestId) throw new HttpsError('invalid-argument', 'contestId required');
@@ -136,6 +143,7 @@ export const unvoidContest = onCall(async (req: CallableRequest) => {
   const uid = requireAdmin(req);
   const name = actorName(req);
   const seasonId = str(req.data?.seasonId, DEFAULT_SEASON);
+  await assertSeasonWritable(seasonId); // an archived season's results are history
   const contestId = str(req.data?.contestId);
   if (!contestId) throw new HttpsError('invalid-argument', 'contestId required');
 
@@ -159,6 +167,7 @@ export const requestClarification = onCall(async (req: CallableRequest) => {
   const uid = requireAdmin(req);
   const name = actorName(req);
   const seasonId = str(req.data?.seasonId, DEFAULT_SEASON);
+  await assertSeasonWritable(seasonId); // an archived season's results are history
   const submissionId = str(req.data?.submissionId);
   const message = str(req.data?.message).trim().slice(0, 280);
   if (!submissionId) throw new HttpsError('invalid-argument', 'submissionId required');
@@ -168,7 +177,7 @@ export const requestClarification = onCall(async (req: CallableRequest) => {
   const snap = await ref.get();
   if (!snap.exists) throw new HttpsError('not-found', 'submission not found');
   const before = snap.data() as Submission;
-  if ((before.seasonId ?? DEFAULT_SEASON) !== seasonId) {
+  if ((before.seasonId ?? LEGACY_SUBMISSION_SEASON) !== seasonId) {
     throw new HttpsError('failed-precondition', 'submission belongs to a different season');
   }
   if (before.status !== 'pending' && before.status !== 'clarify') {
@@ -198,7 +207,7 @@ export const deleteSubmission = onCall(async (req: CallableRequest) => {
   const snap = await ref.get();
   if (!snap.exists) throw new HttpsError('not-found', 'submission not found');
   const before = snap.data() as Submission;
-  if ((before.seasonId ?? DEFAULT_SEASON) !== seasonId) {
+  if ((before.seasonId ?? LEGACY_SUBMISSION_SEASON) !== seasonId) {
     throw new HttpsError('failed-precondition', 'submission belongs to a different season');
   }
   if (before.status !== 'pending' && before.status !== 'clarify') {
@@ -217,6 +226,7 @@ export const recordEntry = onCall(async (req: CallableRequest) => {
   const uid = requireAdmin(req);
   const name = actorName(req);
   const seasonId = str(req.data?.seasonId, DEFAULT_SEASON);
+  await assertSeasonWritable(seasonId); // an archived season's results are history
   const recordId = str(req.data?.recordId);
   if (!recordId) throw new HttpsError('invalid-argument', 'recordId required');
 
@@ -256,7 +266,7 @@ export const recordEntry = onCall(async (req: CallableRequest) => {
     ...rec,
     currentScore: nextScore,
     currentForm: nextForm,
-    currentYear: Number(seasonId) || rec.currentYear,
+    currentYear: Number(seasonYear(seasonId)) || rec.currentYear,
   };
   updated.doScore = recordDoScore(updated);
 
