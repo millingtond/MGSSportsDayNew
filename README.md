@@ -16,6 +16,7 @@ records (never incremented), so corrections are always safe.
 
 > **Running the event?** → **[RUNBOOK.md](RUNBOOK.md)** (day-of run-of-show, pre-flight checklist, failure recovery).
 > **Testing it first?** → **[TESTING.md](TESTING.md)**.
+> **Changing how it looks?** → **[docs/design-system.md](docs/design-system.md)** (MGS brand tokens, crest rules, contrast).
 
 ## Architecture
 
