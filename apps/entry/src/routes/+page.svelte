@@ -309,7 +309,7 @@
         </div>
       </div>
       {#if sess.sessionExpired}
-        <p class="err" style="margin:0;">Your station sign-in expired on this device. Re-scan your QR code or re-enter your access code to carry on.</p>
+        <p class="err" style="margin:0;">Your station sign-in has ended on this device. The results tent may have switched your code off. Re-scan your QR code or re-enter your access code to carry on, or ask the tent for a new one.</p>
       {/if}
       <p class="muted">Scan your station's QR code, or type the access code from your sheet.</p>
       <div class="field">

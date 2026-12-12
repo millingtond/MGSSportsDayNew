@@ -344,7 +344,8 @@ export const claimAccessCode = onCall(async (req: CallableRequest) => {
 });
 
 // Enable/disable a station code. Disabling also revokes prefects already minted from it
-// (clears their role claim + revokes refresh tokens; the live ID token lapses within ~1h).
+// (clears their role claim + revokes refresh tokens). The live ID token would carry role:prefect
+// for up to ~1h, but firestore.rules (codeLive) checks this doc, so writes stop immediately.
 export const setCodeActive = onCall(async (req: CallableRequest) => {
   requireAdmin(req);
   const codeId = str(req.data?.codeId);

@@ -101,15 +101,22 @@ function settlePhase(codeFromUrl: string | null): void {
  * a cryptic "Missing or insufficient permissions". Verify the live token actually carries
  * role:'prefect'; if it doesn't, drop the station so the prefect is asked to re-scan their code.
  */
-async function verifyStationClaims(codeFromUrl: string | null): Promise<void> {
+async function verifyStationClaims(codeFromUrl: string | null, forceRefresh = false): Promise<void> {
   if (!sess.station) return; // nothing claimed here (a fresh claim handles its own subscribe)
   const u = getAuthInstance().currentUser;
   if (!u) return;
   let role: unknown;
   try {
-    role = (await u.getIdTokenResult()).claims.role;
-  } catch {
-    return; // transient token/network error — don't punish a working session
+    // forceRefresh: after the rules refuse a write, fetch a fresh token rather than trusting the
+    // cached one. A code the tent has switched off has had its claims cleared and refresh
+    // tokens revoked, so the refresh either drops role:'prefect' or fails outright.
+    role = (await u.getIdTokenResult(forceRefresh)).claims.role;
+  } catch (e) {
+    const code = (e as { code?: string })?.code ?? '';
+    // Revoked refresh token / disabled user: the station really is gone. Anything else is a
+    // transient token/network error — don't punish a working session.
+    if (code !== 'auth/user-token-expired' && code !== 'auth/user-disabled') return;
+    role = null;
   }
   if (role === 'prefect') {
     subscribeMine(); // claims intact — (re)attach the own-submissions feed
@@ -373,11 +380,13 @@ export function submit(
     // surface the error if this is still the latest attempt (avoid mis-attributing it).
     if (e?.code === 'unavailable' || attemptId !== latestAttempt) return;
     if (e?.code === 'permission-denied') {
-      // The rules rejected the write — almost always a lapsed station sign-in (lost prefect
-      // claims). Give an actionable message and re-verify, which drops the stale station so the
-      // prefect is taken back to the code screen rather than retrying a write that can't succeed.
-      sess.lastWriteError = 'Your station sign-in has expired — re-scan your access code, then submit this result again.';
-      void verifyStationClaims(null);
+      // The rules rejected the write: the station code has been switched off in the tent, or the
+      // station sign-in lapsed (lost prefect claims). Re-verify with a FRESH token, which drops
+      // the stale station so the prefect is taken back to the code screen rather than retrying a
+      // write that can't succeed.
+      sess.lastWriteError =
+        'This result was not accepted. Your station code may have been switched off, or your sign-in has lapsed. Ask the results tent, or re-scan your access code and submit again.';
+      void verifyStationClaims(null, true);
       return;
     }
     sess.lastWriteError = e?.message ?? 'Could not save on this device.';

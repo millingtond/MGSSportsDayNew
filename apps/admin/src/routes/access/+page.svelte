@@ -106,7 +106,9 @@
   async function toggleActive(id: string, current: boolean) {
     const ok = await confirm({
       title: current ? 'Disable this code?' : 'Enable this code?',
-      message: current ? 'Disabling stops new devices from joining with it.' : 'Re-enables this station code.',
+      message: current
+        ? 'Takes effect immediately: phones already signed in with this code can no longer send results, and no new phone can join with it. Results already sent are kept.'
+        : 'Re-enables this station code. Phones that were locked out need to re-scan the code to carry on.',
       danger: current,
     });
     if (!ok) return;

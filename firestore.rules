@@ -24,6 +24,16 @@ service cloud.firestore {
           && id == request.resource.data.seasonId + '__' + request.resource.data.attribution.deviceId + '__' + request.resource.data.contestId;
     }
 
+    // The prefect's station code must still be switched on. claimAccessCode stamps the code's
+    // doc id into the token as codeId; setCodeActive(false) / deleteCode also clear the claims,
+    // but an already-issued ID token keeps role:'prefect' for up to an hour, so the rules check
+    // the code doc itself. A revoked or deleted code is refused on the very next write.
+    // (Docs written before `active` existed count as active.)
+    function codeLive() {
+      let codePath = /databases/$(database)/documents/accessCodes/$(request.auth.token.codeId);
+      return exists(codePath) && get(codePath).data.get('active', true) == true;
+    }
+
     // ---- Season config tree: world-readable ----
     match /seasons/{sid} {
       // The season config doc (scoring table, status, turnout, labels) — admins edit it;
@@ -101,7 +111,8 @@ service cloud.firestore {
         && request.resource.data.placements is list
         && request.resource.data.placements.size() > 0
         && request.resource.data.placements.size() <= 20
-        && subConsistent(id);
+        && subConsistent(id)
+        && codeLive();
 
       // A prefect may overwrite their OWN outstanding submission: a correction from the same
       // phone replaces the earlier one, and a resubmit answers a results-tent clarification
@@ -121,7 +132,8 @@ service cloud.firestore {
         && subConsistent(id)
         && request.resource.data.contestId == resource.data.contestId
         && request.resource.data.seasonId == resource.data.seasonId
-        && request.resource.data.attribution.submittedByUid == resource.data.attribution.submittedByUid;
+        && request.resource.data.attribution.submittedByUid == resource.data.attribution.submittedByUid
+        && codeLive();
       allow delete: if false;
     }
 

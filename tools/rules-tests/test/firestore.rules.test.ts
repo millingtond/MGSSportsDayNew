@@ -107,6 +107,11 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await env.clearFirestore();
+  // Both stations' codes exist and are switched on, as after the admin creates them.
+  await seed(async (db) => {
+    await setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100', areaCode: STATION_100M.areaCode, active: true });
+    await setDoc(doc(db, 'accessCodes', STATION_SHOT.codeId), { codeHash: 'hshot', areaCode: STATION_SHOT.areaCode, active: true });
+  });
 });
 
 // =========================================================================================
@@ -219,6 +224,53 @@ describe('prefects can only submit to their own station', () => {
       getDocs(query(collection(db, 'submissions'), where('attribution.submittedByUid', '==', 'p1'))),
     );
     await assertFails(getDocs(collection(db, 'submissions')));
+  });
+});
+
+// =========================================================================================
+describe('a switched-off station code locks its prefects out at once', () => {
+  // The prefect's ID token still says role:'prefect' (it lives up to an hour after the
+  // tent revokes the code), so these use a normal prefect token on purpose.
+  it('refuses a new submission once the code is deactivated', async () => {
+    await seed((db) => setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100', active: false }));
+    const s = submission({ uid: 'p1' });
+    await assertFails(setDoc(doc(prefectDb('p1'), 'submissions', s.id), s.data));
+  });
+
+  it('refuses a correction to their own pending submission once the code is deactivated', async () => {
+    const s = submission({ uid: 'p1' });
+    await seed(async (db) => {
+      await setDoc(doc(db, 'submissions', s.id), s.data);
+      await setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100', active: false });
+    });
+    const fixed = { ...s.data, placements: [{ formId: 'Y9-BBB', position: 1 }] };
+    await assertFails(setDoc(doc(prefectDb('p1'), 'submissions', s.id), fixed));
+  });
+
+  it('refuses a submission once the code has been deleted', async () => {
+    await seed((db) => deleteDoc(doc(db, 'accessCodes', STATION_100M.codeId)));
+    const s = submission({ uid: 'p1' });
+    await assertFails(setDoc(doc(prefectDb('p1'), 'submissions', s.id), s.data));
+  });
+
+  it("does not affect other stations: the shot code still works when 100m is off", async () => {
+    await seed((db) => setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100', active: false }));
+    const s = submission({ uid: 'p2', station: STATION_SHOT });
+    await assertSucceeds(setDoc(doc(prefectDb('p2', STATION_SHOT), 'submissions', s.id), s.data));
+  });
+
+  it('treats an older code doc with no `active` field as switched on', async () => {
+    await seed((db) => setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100' }));
+    const s = submission({ uid: 'p1' });
+    await assertSucceeds(setDoc(doc(prefectDb('p1'), 'submissions', s.id), s.data));
+  });
+
+  it('a switched-back-on code works again', async () => {
+    await seed((db) => setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100', active: false }));
+    const s = submission({ uid: 'p1' });
+    await assertFails(setDoc(doc(prefectDb('p1'), 'submissions', s.id), s.data));
+    await seed((db) => setDoc(doc(db, 'accessCodes', STATION_100M.codeId), { codeHash: 'h100', active: true }));
+    await assertSucceeds(setDoc(doc(prefectDb('p1'), 'submissions', s.id), s.data));
   });
 });
 

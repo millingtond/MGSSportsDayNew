@@ -86,6 +86,9 @@ async function main(): Promise<void> {
 
   // Valid submission (matches the rules: claim-matched, in-scope event, consistent id).
   const subId = `2026__rulesdev__Y9__100m__A`;
+  // Each run signs in as a NEW anonymous prefect, so clear the previous run's doc (owned by an
+  // older uid) or this create would really be an update of someone else's submission.
+  await adb.doc(`submissions/${subId}`).delete();
   await setDoc(doc(db, 'submissions', subId), {
     seasonId: '2026',
     contestId: 'Y9__100m__A',
@@ -133,6 +136,35 @@ async function main(): Promise<void> {
       syncedAt: null,
     }),
   );
+
+  // Instant lockout: the tent switches the code off. The prefect's cached ID token still says
+  // role:'prefect' (it would for up to an hour), yet the very next write must be refused.
+  await adb.collection('accessCodes').doc('itest-code').update({ active: false });
+  const stillPrefect = (await auth.currentUser!.getIdTokenResult()).claims.role === 'prefect';
+  check('cached token still carries role:prefect after the code is switched off', stillPrefect);
+  const t0 = Date.now();
+  await expectDenied('prefect CANNOT submit once their code is switched off', () =>
+    setDoc(doc(db, 'submissions', subId), {
+      ...(back.data() as Record<string, unknown>),
+      placements: [{ formId: 'Y9-OLSNJS', position: 1 }],
+      clientSubmissionId: 'attempt2',
+    }),
+  );
+  console.log(`    (refused ${Date.now() - t0} ms after the switch-off)`);
+  // Control: the identical write succeeds once the code is back on, so the refusal above came
+  // from the code check and not from a malformed document.
+  await adb.collection('accessCodes').doc('itest-code').update({ active: true });
+  let reAllowed = true;
+  try {
+    await setDoc(doc(db, 'submissions', subId), {
+      ...(back.data() as Record<string, unknown>),
+      placements: [{ formId: 'Y9-OLSNJS', position: 1 }],
+      clientSubmissionId: 'attempt2',
+    });
+  } catch {
+    reAllowed = false;
+  }
+  check('the same write succeeds once the code is switched back on', reAllowed);
 
   console.log(failures ? `\n✗ ${failures} check(s) FAILED\n` : '\n✓ ALL RULES CHECKS PASSED\n');
   process.exit(failures ? 1 : 0);

@@ -54,7 +54,7 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 | **A result was committed wrong** | Admin → **Contests** → open that cell → **Edit/correct** → fix the order → give a reason → Commit. The board re‑derives instantly; the old version is kept in the audit log. |
 | **A record needs entering** | Admin → **Records** (or type the winner's mark when committing) → enter the time/distance → it auto‑checks against the standing record and flags **equals/beats**. |
 | **The big screen froze** | It auto‑reloads if data stops arriving. If not, just **refresh the page** (the board is read‑only — refreshing loses nothing). |
-| **A station code leaked / wrong people using it** | Admin → **Access codes** → **disable** that code. Prefects minted from it lose access within a few minutes. Issue a fresh code. |
+| **A station code leaked / wrong people using it** | Admin → **Access codes** → **disable** that code. Phones signed in with it are refused on their very next submission. Issue a fresh code. |
 | **The tent laptop drops offline** | The status strip turns to **⚠ Offline — reconnecting** — *stop committing* until it says **Live data** again, so you're not acting on stale info. |
 | **The board looks a result behind** | Admin → **Dashboard → ♻️ Recompute now**. Safe to press any time — it re‑derives the whole table from the committed results. |
 | **You need to start completely fresh** | Admin → **Config → Danger zone → Reset season**. Wipes all results/submissions and the audit log, reseeds a blank season, sets the board back to Live. Station access codes are **kept**, so the printed QR cards keep working. |
