@@ -27,7 +27,8 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 ## 👥 Who does what
 
 - **Prefects (trackside):** scan their station QR → tap their name once → after each race, tap the forms **in finishing order** → **Submit**. It says *Saved* instantly, even with no signal, and syncs itself. *If their phone is dead or won't scan: write on the paper sheet and walk it to the tent.*
-- **Results tent (admin):** work the **Review Queue** — green/agreed results commit in one tap (or press **C** to commit all agreed); red **conflicts** show a diff, pick the right one. Type **paper sheets** in via **Contests**. Enter record marks. Keep an eye on the status strip.
+- **Results tent (admin):** work the **Review Queue** — green/agreed results commit in one tap (or press **C** to commit all agreed); red **conflicts** show a diff, pick the right one. Type **paper sheets** in via **Contests**. Enter record marks. Keep an eye on the status strip, and glance at **Tent health** now and then: it lists every station with when it was last heard from, and puts any station with an **overdue** race (or gone **quiet** for 20+ minutes with races still to come) at the top.
+- **Announcer (optional):** Admin → **Announcer** on a laptop or tablet by the PA. Each committed result appears as a script to read out; it moves to the newest one on its own. Set how awkward form names are said under **Config → Forms → Say it as…**.
 - **Board operator:** runs the scoreboard, and works the **Suspense → Reveal** kill‑switch around announcements.
 
 ---
@@ -55,6 +56,7 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 | **A record needs entering** | Admin → **Records** (or type the winner's mark when committing) → enter the time/distance → it auto‑checks against the standing record and flags **equals/beats**. |
 | **The big screen froze** | It auto‑reloads if data stops arriving. If not, just **refresh the page** (the board is read‑only — refreshing loses nothing). |
 | **A station code leaked / wrong people using it** | Admin → **Access codes** → **disable** that code. Phones signed in with it are refused on their very next submission. Issue a fresh code. |
+| **A station has gone quiet / a race is overdue** | Admin → **Tent health** shows which station and which races. Its phone may have lost signal (results will sync when it returns) or run flat: send a runner, and use the paper sheet if needed. |
 | **The tent laptop drops offline** | The status strip turns to **⚠ Offline — reconnecting** — *stop committing* until it says **Live data** again, so you're not acting on stale info. |
 | **The board looks a result behind** | Admin → **Dashboard → ♻️ Recompute now**. Safe to press any time — it re‑derives the whole table from the committed results. |
 | **You need to start completely fresh** | Admin → **Config → Danger zone → Reset season**. Wipes all results/submissions and the audit log, reseeds a blank season, sets the board back to Live. Station access codes are **kept**, so the printed QR cards keep working. |

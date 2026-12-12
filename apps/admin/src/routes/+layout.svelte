@@ -58,6 +58,7 @@
     { href: '/standings', label: 'Champions Sheet', ico: 'trophy' },
     { href: '/queue', label: 'Review Queue', ico: 'inbox', badge: () => pendingCount },
     { href: '/announce', label: 'Announcer', ico: 'mic' },
+    { href: '/health', label: 'Tent health', ico: 'activity' },
     { href: '/schedule', label: 'Schedule', ico: 'calendar' },
     { href: '/map', label: 'Venue map', ico: 'map' },
     { href: '/contests', label: 'Contests', ico: 'flag' },

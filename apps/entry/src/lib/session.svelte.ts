@@ -1,5 +1,5 @@
 import { signInAnonymously, onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, doc, onSnapshot, query, where, setDoc, type Unsubscribe } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where, setDoc, serverTimestamp, type Unsubscribe } from 'firebase/firestore';
 import { getDb, getAuthInstance, callable, paths, getSeasonId, SEASON_ID } from '@mgs/firebase';
 import { nowMinutes, eventDayPhase, type DayPhase } from '@mgs/ui';
 import type { Form, EventDef, Submission, SubmissionStatus, SubmissionClarification, Placement, ScheduleDoc, Broadcast } from '@mgs/config-types';
@@ -369,7 +369,9 @@ export function submit(
     },
     clientCreatedAt: Date.now(),
     clientSubmissionId: attemptId,
-    syncedAt: null,
+    // Resolved by the server when this write actually arrives, so the tent can see how long a
+    // result waited on the phone (Admin → Tent health).
+    syncedAt: serverTimestamp() as unknown as Submission['syncedAt'],
     winnerMark,
   };
   // Intentionally not awaited for the happy path: offline, the promise never resolves, and

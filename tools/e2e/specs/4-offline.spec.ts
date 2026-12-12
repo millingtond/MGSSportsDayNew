@@ -32,6 +32,7 @@ test('offline results queue on the phone and sync once back online', async ({ br
   await expect(page.getByRole('heading', { name: 'Which year group?' })).toBeVisible();
   await expect(page.locator('.pill.sync')).toHaveText(/1 to sync/);
 
+  await page.waitForTimeout(2000); // a spell with no signal, long enough to measure
   await ctx.setOffline(false);
   await expect(page.locator('.pill.sync')).toBeHidden({ timeout: 30_000 });
   const subs = await until(async () => {
@@ -39,5 +40,8 @@ test('offline results queue on the phone and sync once back online', async ({ br
     return q.empty ? null : q.docs;
   }, 'the queued result to sync');
   expect(subs).toHaveLength(1);
+  // The server stamped when it actually arrived, so the tent can see it waited on the phone.
+  const sub = subs[0]!.data();
+  expect(sub.syncedAt.toMillis() - sub.clientCreatedAt).toBeGreaterThanOrEqual(2000);
   await ctx.close();
 });

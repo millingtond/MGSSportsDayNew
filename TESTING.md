@@ -43,7 +43,12 @@ with Playwright:
 3. Suspense hides the board, and Live brings it back.
 4. The DRY RUN banner shows on a rehearsal season.
 5. A station code switched off mid-entry is refused on the next submit.
-6. A result entered with no signal survives a reload while still offline and syncs exactly once.
+6. A result entered with no signal survives a reload while still offline, syncs exactly once, and
+   the server records how long it waited on the phone.
+7. A spectator follows a form; the star survives a reload and they're told when it scores.
+8. Past champions and records appear in the Hall of Fame.
+9. The Announcer turns a committed result into a script, using the roster's "Say it as" names.
+10. Tent health shows which stations are sending, which are off, and flags one with an overdue race.
 
 It needs Java 21+, the Firebase CLI and the Playwright browser (`pnpm --filter @mgs/e2e exec
 playwright install chromium`, once). It uses the standard emulator ports (8080, 9099, 5001), so stop
