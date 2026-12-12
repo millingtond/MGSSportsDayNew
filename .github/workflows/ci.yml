@@ -61,3 +61,53 @@ jobs:
 
       - name: Build (all three apps + functions bundle)
         run: pnpm build
+
+  # Browser tests: the three apps, built against the emulators of a throwaway demo-* project,
+  # driven through the real day (claim, submit, commit, live board, show control, lockout,
+  # offline). Still no secrets and no deploys.
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15
+
+      - name: Cache Firebase emulator binaries
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-v15
+
+      - name: Install the Playwright browser
+        run: pnpm --filter @mgs/e2e exec playwright install --with-deps chromium
+
+      - name: End-to-end tests (emulators, demo project)
+        run: pnpm test:e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            tools/e2e/playwright-report
+            tools/e2e/test-results
+          retention-days: 7

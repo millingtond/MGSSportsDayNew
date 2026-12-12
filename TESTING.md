@@ -11,8 +11,9 @@ on the live site.
 ```bash
 pnpm install          # once
 pnpm typecheck        # every package type-checks, incl. svelte-check (types + a11y) for all 3 apps
-pnpm test             # scoring engine — 21 unit tests
-pnpm test:emulator    # security rules (46) + commit gate (23) against a Firestore emulator it starts itself
+pnpm test             # scoring engine (28, incl. season rollover) + brand colour helpers (6)
+pnpm test:emulator    # security rules (52) + commit gate (29) against a Firestore emulator it starts itself
+pnpm test:e2e         # browser tests of the three apps against the emulators (see below)
 pnpm build            # all 3 apps + functions build for production
 ```
 
@@ -28,9 +29,28 @@ What the emulator tests cover:
 - **Commit gate** (`functions/test`) — the real callables: only admins can commit (or call any other
   admin function); bad placements are rejected; a correction needs a reason and a stale editor is
   refused; after a correction the standings match a from-scratch recompute and match committing the
-  corrected result first time; void/unvoid restore the corrected result.
+  corrected result first time; void/unvoid restore the corrected result; a switched-off station code
+  is refused at once; season rollover carries records forward and archived seasons can't change.
 
-The same checks run in GitHub Actions on every push and pull request (`.github/workflows/ci.yml`).
+### End-to-end browser tests (`pnpm test:e2e`, in `tools/e2e`)
+
+Builds the three apps wired to the emulators of a throwaway `demo-mgs-e2e` project into
+`apps/*/build-e2e`. That's a separate folder, so it can never be what `firebase deploy` ships. The
+command then starts the Auth, Firestore and Functions emulators and drives the apps in Chromium
+with Playwright:
+1. A prefect claims a station from its QR link and submits a race.
+2. The tent commits it from the Review Queue, and the public board updates live.
+3. Suspense hides the board, and Live brings it back.
+4. The DRY RUN banner shows on a rehearsal season.
+5. A station code switched off mid-entry is refused on the next submit.
+6. A result entered with no signal survives a reload while still offline and syncs exactly once.
+
+It needs Java 21+, the Firebase CLI and the Playwright browser (`pnpm --filter @mgs/e2e exec
+playwright install chromium`, once). It uses the standard emulator ports (8080, 9099, 5001), so stop
+any other emulators first. On failure, `tools/e2e/test-results` holds screenshots and traces.
+
+The same checks run in GitHub Actions on every push and pull request (`.github/workflows/ci.yml`):
+the `verify` job, then the `e2e` job.
 
 ---
 

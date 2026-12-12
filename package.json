@@ -11,6 +11,7 @@
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "test:emulator": "firebase emulators:exec --only firestore --project demo-mgs-test \"pnpm -r --workspace-concurrency=1 --no-bail --if-present test:emulator\"",
+    "test:e2e": "pnpm --filter @mgs/functions build && pnpm --filter @mgs/e2e run build:apps && firebase emulators:exec --only auth,firestore,functions --project demo-mgs-e2e \"pnpm --filter @mgs/e2e run e2e\"",
     "typecheck": "pnpm -r --if-present typecheck",
     "dev:scoreboard": "pnpm --filter @mgs/scoreboard dev",
     "dev:entry": "pnpm --filter @mgs/entry dev",

@@ -74,6 +74,17 @@ function useEmulators(): boolean {
   }
 }
 
+/**
+ * Against the emulators only, VITE_EMULATOR_PROJECT_ID swaps in a `demo-*` project id (the
+ * end-to-end tests use `demo-mgs-e2e`), so a test build can never address the real project.
+ */
+function appConfig(): typeof firebaseConfig {
+  if (!useEmulators()) return firebaseConfig;
+  const env = (import.meta as unknown as { env?: Record<string, string> }).env ?? {};
+  const pid = env.VITE_EMULATOR_PROJECT_ID;
+  return pid ? { ...firebaseConfig, projectId: pid, authDomain: `${pid}.firebaseapp.com` } : firebaseConfig;
+}
+
 let _app: FirebaseApp | undefined;
 let _db: Firestore | undefined;
 let _auth: Auth | undefined;
@@ -105,7 +116,7 @@ function setupAppCheck(app: FirebaseApp): void {
 
 export function getFirebaseApp(): FirebaseApp {
   if (!_app) {
-    _app = getApps()[0] ?? initializeApp(firebaseConfig);
+    _app = getApps()[0] ?? initializeApp(appConfig());
     setupAppCheck(_app); // before any db/auth/functions calls, so tokens attach
   }
   return _app;

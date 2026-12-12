@@ -4,6 +4,9 @@ node_modules/
 # build output
 dist/
 build/
+build-e2e/
+test-results/
+playwright-report/
 .svelte-kit/
 functions/lib/
 *.tsbuildinfo

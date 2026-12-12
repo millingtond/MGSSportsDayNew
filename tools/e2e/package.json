@@ -1,0 +1,19 @@
+{
+  "name": "@mgs/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end browser tests: the three apps against the Firebase emulators (demo project only).",
+  "scripts": {
+    "build:apps": "cross-env MGS_BUILD_DIR=build-e2e VITE_USE_EMULATORS=1 VITE_EMULATOR_PROJECT_ID=demo-mgs-e2e pnpm --filter @mgs/scoreboard --filter @mgs/entry --filter @mgs/admin build",
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.10.0",
+    "cross-env": "^7.0.3",
+    "firebase-admin": "^13.0.1",
+    "typescript": "^5.7.2"
+  }
+}
