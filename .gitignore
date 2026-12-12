@@ -31,3 +31,10 @@ service-account*.json
 # OS
 .DS_Store
 Thumbs.db
+*-admin.json
+*admin-key*.json
+*.pem
+*.key
+
+# Claude Code personal settings
+.claude/settings.local.json
