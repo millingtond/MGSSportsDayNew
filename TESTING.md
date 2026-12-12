@@ -6,19 +6,31 @@ on the live site.
 
 ---
 
-## A. Automated checks (no services needed)
+## A. Automated checks (no live services needed)
 
 ```bash
-pnpm install                            # once
-pnpm -r test                            # scoring engine — 19 unit tests
-pnpm -r typecheck                       # every package type-checks
-pnpm --filter @mgs/scoreboard check     # Svelte type + a11y check
-pnpm --filter @mgs/admin check
-pnpm --filter @mgs/entry check
-pnpm build                              # all 3 apps + functions build for production
+pnpm install          # once
+pnpm typecheck        # every package type-checks, incl. svelte-check (types + a11y) for all 3 apps
+pnpm test             # scoring engine — 21 unit tests
+pnpm test:emulator    # security rules (46) + commit gate (23) against a Firestore emulator it starts itself
+pnpm build            # all 3 apps + functions build for production
 ```
 
-Expect: **19 passed**; checks report **0 errors**; the build writes `apps/*/build`.
+Expect: checks report **0 errors** (the scoreboard has 3 known, harmless warnings); all tests pass;
+the build writes `apps/*/build`. `pnpm test:emulator` needs Java 21+ and the Firebase CLI, and runs
+against a throwaway `demo-mgs-test` project — it never touches the live data.
+
+What the emulator tests cover:
+- **Rules** (`tools/rules-tests`) — prefects can only submit pending results for their own station's
+  events, under their own uid; nobody (not even an admin's browser) can write contests, records,
+  standings or audit; the public can read the scoreboard data but not submissions, audit, access
+  codes, admins or broadcasts, and can write nothing.
+- **Commit gate** (`functions/test`) — the real callables: only admins can commit (or call any other
+  admin function); bad placements are rejected; a correction needs a reason and a stale editor is
+  refused; after a correction the standings match a from-scratch recompute and match committing the
+  corrected result first time; void/unvoid restore the corrected result.
+
+The same checks run in GitHub Actions on every push and pull request (`.github/workflows/ci.yml`).
 
 ---
 

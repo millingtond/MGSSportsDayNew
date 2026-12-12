@@ -1,0 +1,63 @@
+# Typecheck, test and build on every push to main and every pull request.
+# Never deploys and holds no secrets: the emulator tests run against a throwaway
+# `demo-*` project, which the Firebase SDKs can only ever use against local emulators.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4 # the Firestore emulator needs Java 21+
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (all packages + svelte-check for the three apps)
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Scoring simulation (randomised seasons)
+        run: pnpm --filter @mgs/seed run simulate 5000
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15
+
+      - name: Cache Firebase emulator binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-v15
+
+      - name: Emulator tests (security rules + commit gate)
+        run: pnpm test:emulator
+
+      - name: Build (all three apps + functions bundle)
+        run: pnpm build

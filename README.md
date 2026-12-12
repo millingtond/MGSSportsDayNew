@@ -57,7 +57,17 @@ and the entry app opens ready to submit.
 ## Tests
 
 ```bash
-pnpm --filter @mgs/scoring test          # scoring engine unit tests
+pnpm typecheck        # every package, including svelte-check for the three apps
+pnpm test             # scoring engine unit tests
+pnpm test:emulator    # security rules + the commit gate (starts its own Firestore emulator; needs Java 21+)
+```
+
+`pnpm test:emulator` uses a throwaway `demo-*` project, so it can't touch production data. CI
+(`.github/workflows/ci.yml`) runs typecheck, all tests and the build on every push and pull request.
+
+Older manual end-to-end scripts (they need the full emulator suite running and seeded):
+
+```bash
 # with the full emulator running + seeded:
 pnpm --filter @mgs/seed run itest:emulator      # commit -> recompute -> standings, records, void
 pnpm --filter @mgs/seed run rulestest:emulator  # security rules + prefect submission path
