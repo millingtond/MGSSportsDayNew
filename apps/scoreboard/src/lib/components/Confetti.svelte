@@ -24,7 +24,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     sync();
-    const colors = ['#f5b301', '#2563eb', '#ec4899', '#22c55e', '#14b8a6', '#ffffff'];
+    const colors = ['#f5b301', '#a3ba26', '#ffffff', '#829d97', '#b8336a', '#1e7a78', '#c9971c'];
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
     const parts = Array.from({ length: count }, () => ({
       x: rnd(0, w),

@@ -18,7 +18,7 @@
 
 <section class="card year-panel" style="--accent:{colour}">
   <header>
-    <span class="yr-badge">{label}</span>
+    <h3 class="year-title yr-name">{label}</h3>
     {#if leader && anyPoints}
       <span class="leader">Leading&nbsp;<b>{leader.label}</b>{#if lead > 0}<span class="by">+{lead}</span>{/if}</span>
     {:else}
@@ -38,10 +38,7 @@
   .year-panel {
     padding: 0.5rem;
     overflow: hidden;
-    border-top: 3px solid color-mix(in srgb, var(--accent) 75%, transparent);
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 38%),
-      var(--surface);
+    border-top: 4px solid var(--accent);
   }
   header {
     display: flex;
@@ -52,23 +49,15 @@
     border-bottom: 1px solid var(--border);
     margin-bottom: 0.4rem;
   }
-  .yr-badge {
-    font-weight: 800;
-    font-size: 1.02rem;
-    padding: 0.3rem 0.7rem;
-    border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--accent) 24%, transparent);
-    color: color-mix(in srgb, var(--accent) 82%, white);
-    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-  }
+  .yr-name { font-size: clamp(1.15rem, 1.8vw, 1.4rem); }
   .leader { font-size: 0.88rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.4rem; }
   .leader b { color: var(--text); }
   .by {
     font-weight: 800;
     font-size: 0.78rem;
-    color: color-mix(in srgb, var(--accent) 85%, white);
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-    padding: 0.1rem 0.4rem;
+    color: var(--text);
+    background: var(--surface-3);
+    padding: 0.1rem 0.45rem;
     border-radius: var(--r-pill);
   }
 </style>

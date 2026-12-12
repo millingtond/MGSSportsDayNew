@@ -3,6 +3,7 @@
   import { sortByPos, chipStyle } from '@mgs/ui';
   import { YEAR_ORDER, YEAR_META } from '../season.svelte';
   import Confetti from './Confetti.svelte';
+  import Crest from './Crest.svelte';
 
   // scope null / 'all' / 'school' = full finale (every year + the overall champion).
   // A year id (e.g. 'Y9') = a staged reveal: years up to and including that one are shown,
@@ -43,6 +44,7 @@
 
 <div class="reveal">
   {#key cKey}<Confetti count={isFull ? 240 : 130} />{/key}
+  <div class="crest"><Crest decorative /></div>
   <p class="kicker">MGS Sports Day 2026 · Champions</p>
 
   {#if isFull && champion}
@@ -94,11 +96,12 @@
       max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     position: relative;
   }
+  .crest { height: clamp(52px, 9vh, 96px); animation: fade-up 0.6s var(--ease-out) both; }
   .kicker {
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--gold);
+    color: var(--gold-text);
     font-size: clamp(0.8rem, 2vw, 1.1rem);
     animation: fade-up 0.6s var(--ease-out) both;
   }
@@ -120,10 +123,7 @@
   }
   .champ h1 {
     font-size: clamp(2.6rem, min(11vw, 16vh), 7rem);
-    background: linear-gradient(92deg, #fff, var(--gold));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #fff;
     max-width: 100%;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -144,13 +144,14 @@
     padding: 0.9rem;
     border-radius: var(--r-lg);
     background: var(--surface-2);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
     box-shadow: var(--shadow);
   }
   .yw.revealed { animation: pop 0.6s var(--ease-spring) both; }
-  .yw.pending { opacity: 0.45; border-style: dashed; box-shadow: none; }
-  .yw-year { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: color-mix(in srgb, var(--accent) 80%, white); }
-  .yw-form { font-size: 1.5rem; font-weight: 850; }
+  .yw.pending { opacity: 0.55; border-style: dashed; box-shadow: none; }
+  .yw-year { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  .yw-form { font-family: var(--font-display); font-variant-numeric: lining-nums; font-size: 1.6rem; font-weight: 700; color: var(--heading); }
   .yw-form.q { font-size: 1.5rem; font-weight: 850; color: var(--text-faint); }
   .yw-pts { color: var(--text-muted); font-weight: 600; }
   @keyframes pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
@@ -169,8 +170,4 @@
     .yw { padding: 0.5rem; }
   }
 
-  /* High-contrast: gradient-clipped title would vanish — fall back to a solid colour. */
-  @media (forced-colors: active) {
-    .champ h1 { -webkit-text-fill-color: CanvasText; color: CanvasText; background: none; }
-  }
 </style>

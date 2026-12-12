@@ -85,13 +85,15 @@
     position: relative;
   }
   .row.podium { background: var(--surface-2); }
+  /* The leader: a tint and a solid bar in the year colour (gold for the whole school).
+     The colour is a fill only — the text stays in the theme's text colour. */
   .row.top {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--row-accent) 26%, transparent), transparent 72%);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--row-accent) 42%, transparent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--row-accent) 16%, var(--surface)), color-mix(in srgb, var(--row-accent) 5%, var(--surface)) 72%);
+    box-shadow: inset 4px 0 0 var(--row-accent), inset 0 0 0 1px color-mix(in srgb, var(--row-accent) 38%, transparent);
   }
   .row.bump { animation: bump 1.1s var(--ease-out); }
   @keyframes bump {
-    0% { background: color-mix(in srgb, var(--brand) 40%, transparent); transform: scale(1.012); }
+    0% { background: color-mix(in srgb, var(--highlight) 22%, transparent); transform: scale(1.012); }
     100% { transform: scale(1); }
   }
   .place {
@@ -109,7 +111,7 @@
     height: 2.15rem;
     padding: 0 0.5rem;
     font-size: 0.95rem;
-    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14), var(--shadow-sm);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
     max-width: 7rem;
     overflow: hidden;
     white-space: nowrap;
@@ -131,13 +133,13 @@
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--row-accent) 85%, white);
+    color: var(--up-text);
     white-space: nowrap;
   }
   .delta { font-size: 0.9rem; width: 1.1rem; text-align: center; }
   .delta.up { color: var(--up); }
   .delta.down { color: var(--down); }
-  .delta.new { color: var(--gold); }
+  .delta.new { color: var(--gold-text); }
   .delta.same,
   .delta.flat { color: var(--text-faint); }
   .pts {
@@ -148,20 +150,23 @@
     font-variant-numeric: tabular-nums;
     position: relative;
   }
-  /* Floating "+N" that rises and fades when the total changes. */
+  /* Floating "+N" pill that rises and fades when the total changes. */
   .pop {
     position: absolute;
     right: 0;
     bottom: 100%;
-    font-size: 1rem;
-    font-weight: 900;
-    color: var(--up);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0.22rem 0.5rem;
+    border-radius: var(--r-pill);
+    background: var(--highlight);
+    color: var(--on-highlight);
     pointer-events: none;
     white-space: nowrap;
     animation: pop-rise 1.4s var(--ease-out) forwards;
   }
-  .pop.neg { color: var(--down); }
+  .pop.neg { background: var(--down); color: var(--surface); }
   @keyframes pop-rise {
     0% { opacity: 0; transform: translateY(0.3rem); }
     18% { opacity: 1; }
@@ -170,10 +175,7 @@
   @media (prefers-reduced-motion: reduce) {
     .pop { animation: none; opacity: 0; } /* no floaty badge when reduced motion is requested */
   }
-  .top .pts {
-    color: var(--row-accent);
-    text-shadow: 0 0 18px color-mix(in srgb, var(--row-accent) 45%, transparent);
-  }
+  .top .pts { color: var(--heading); }
 
   /* Smallest phones: reclaim width for the 1fr name column so it isn't crushed. */
   @media (max-width: 360px) {

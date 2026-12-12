@@ -26,7 +26,7 @@
         {@const mark = eventMark(year, event.id)}
         <section class="card ev-year" style="--accent:{YEAR_META[year]?.colour ?? '#888'}">
           <header class="ey-head">
-            <span>{YEAR_META[year]?.label ?? year}</span>
+            <h3 class="year-title">{YEAR_META[year]?.label ?? year}</h3>
             {#if mark}
               <span class="ey-mark">🏅 {formatMark(mark.score, mark.units)}{#if mark.formId && standings.forms[mark.formId]} · {standings.forms[mark.formId].code}{/if}</span>
             {/if}
@@ -67,16 +67,16 @@
 <style>
   .ev-grid { display: grid; gap: clamp(0.75rem, 1.5vw, 1.2rem); grid-template-columns: 1fr; }
   @media (min-width: 720px) { .ev-grid { grid-template-columns: 1fr 1fr; } }
-  .ev-year { padding: 0.6rem; }
+  .ev-year { padding: 0.6rem; border-top: 4px solid var(--accent); }
   .ey-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
-    font-weight: 800; font-size: 1.05rem; padding: 0.3rem 0.5rem 0.6rem;
-    color: color-mix(in srgb, var(--accent) 85%, white);
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+    padding: 0.3rem 0.5rem 0.6rem;
     border-bottom: 1px solid var(--border); margin-bottom: 0.4rem;
   }
+  .ey-head h3 { font-size: 1.2rem; }
   .ey-mark {
-    font-size: 0.82rem; font-weight: 800; color: #7a5c00;
-    background: color-mix(in srgb, var(--gold) 22%, transparent);
+    font-size: 0.82rem; font-weight: 800; color: var(--gold-text);
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
     padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap;
   }
   .ath {

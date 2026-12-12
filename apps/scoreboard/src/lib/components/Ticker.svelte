@@ -14,7 +14,7 @@
 
 {#if items.length}
   <div class="ticker card" aria-label="Recent results">
-    <span class="ticker-label"><span class="dot"></span> RESULTS IN</span>
+    <span class="ticker-label"><span class="dot"></span> Results in</span>
     <div class="viewport">
       <div class="track">
         {#each [...items, ...items] as r, i (i)}
@@ -47,19 +47,20 @@
     gap: 0.4rem;
     font-weight: 800;
     font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--highlight);
   }
   .ticker-label .dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--up);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 60%, transparent);
+    background: var(--highlight);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--highlight) 60%, transparent);
     animation: tickpulse 1.8s infinite;
   }
   @keyframes tickpulse {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 55%, transparent); }
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--highlight) 55%, transparent); }
     70% { box-shadow: 0 0 0 7px transparent; }
     100% { box-shadow: 0 0 0 0 transparent; }
   }
@@ -88,10 +89,10 @@
     font-size: 0.78rem;
     padding: 0.1rem 0.45rem;
     border-radius: var(--r-sm);
-    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
   }
   .sep {
-    color: var(--gold);
+    color: var(--text-faint);
     font-size: 0.6rem;
   }
   @keyframes scroll {

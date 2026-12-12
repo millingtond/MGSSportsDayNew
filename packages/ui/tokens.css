@@ -36,11 +36,12 @@
   --brand-strong: #001f44;
   --brand-soft: #e3eaf3;
   --on-brand: #ffffff;          /* text on --brand */
-  --accent: var(--mgs-navy);    /* "live"/active highlight; lime on Midnight */
-  --on-accent: #ffffff;
+  --highlight: var(--mgs-navy); /* active tab/selection; lime on Midnight. (--accent is left free for components' local year colour) */
+  --on-highlight: #ffffff;
   --gold: #f5b301;              /* medals and the leader only */
   --gold-soft: #fff1d6;
   --on-gold: #101c39;
+  --gold-text: #7a5200;         /* gold as TEXT on light grounds (bright gold fails, 1.9:1) */
 
   --bg: var(--mgs-paper);
   --bg-grad-1: var(--mgs-paper);
@@ -124,8 +125,9 @@
   --brand-strong: #0f4a8f;
   --brand-soft: rgba(163, 186, 38, 0.16);
   --on-brand: #ffffff;
-  --accent: var(--mgs-lime);    /* 8.2:1 on Midnight */
-  --on-accent: var(--mgs-midnight);
+  --highlight: var(--mgs-lime); /* 8.2:1 on Midnight */
+  --on-highlight: var(--mgs-midnight);
+  --gold-text: #ffd166;         /* ≥9:1 on every dark surface */
 
   --bg: var(--mgs-midnight);
   --bg-grad-1: var(--mgs-midnight);
@@ -177,6 +179,8 @@ h1, h2, h3, h4 {
   letter-spacing: -0.005em;
   font-weight: 700;
   color: var(--heading);
+  /* Playfair defaults to old-style figures, which make "10AC" read as "1oAC". */
+  font-variant-numeric: lining-nums;
 }
 
 button { font-family: inherit; }

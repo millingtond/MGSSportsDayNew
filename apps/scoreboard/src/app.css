@@ -1,4 +1,5 @@
-/* Scoreboard app shell (dark, cinematic). Component-specific styles are scoped. */
+/* Scoreboard app shell. Paper on phones/laptops, Midnight on the projector and for the
+   Suspense/Reveal moments (see src/lib/theme.ts). Component-specific styles are scoped. */
 
 .shell {
   min-height: 100dvh;
@@ -22,47 +23,63 @@
   flex-wrap: wrap;
 }
 
+/* The masthead carries data-theme="dark", so everything inside it uses the Midnight tokens.
+   On the light theme it's a navy band; on the projector it sits straight on Midnight. */
+.masthead { color: var(--text); }
+html:not([data-theme='dark']) .masthead {
+  background: var(--mgs-navy);
+  border-radius: var(--r-xl);
+  padding: clamp(0.8rem, 2vw, 1.2rem) clamp(0.9rem, 2.4vw, 1.6rem);
+  box-shadow: var(--shadow);
+}
+
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: clamp(0.7rem, 1.4vw, 1.1rem);
 }
 .brand .mark {
-  width: clamp(40px, 4vw, 58px);
-  height: clamp(40px, 4vw, 58px);
-  border-radius: 14px;
-  background: linear-gradient(150deg, #14305d, #0a1a33);
+  height: clamp(42px, 4.6vw, 72px);
+  flex: none;
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow);
-  font-size: clamp(1.3rem, 2.5vw, 2rem);
+}
+.eyebrow-school {
+  font-size: clamp(0.62rem, 1.1vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mgs-stone); /* 4.9:1 on navy, 6.2:1 on midnight */
 }
 .brand h1 {
-  font-size: clamp(1.25rem, 3vw, 2.4rem);
-  background: linear-gradient(92deg, #fff, #b7c8e8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: clamp(1.35rem, 3.2vw, 2.6rem);
+  line-height: 1.08;
+  color: #fff;
+  margin: 0.1rem 0 0.3rem;
 }
-.brand .sub { color: var(--text-muted); font-weight: 600; font-size: clamp(0.7rem, 1.4vw, 0.95rem); letter-spacing: 0.04em; text-transform: uppercase; }
+.brand .sub { color: var(--text-muted); font-weight: 600; font-size: clamp(0.68rem, 1.2vw, 0.85rem); letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; }
 
-.status-cluster { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.status-cluster { display: flex; align-items: center; gap: 0.6rem 0.8rem; flex-wrap: wrap; }
 
+.records-tag { background: var(--gold); color: var(--on-gold); }
+
+/* LIVE: a lime outline pill (lime is legible on navy and midnight, never on white). */
 .live-badge {
   display: inline-flex; align-items: center; gap: 0.45rem;
-  font-weight: 800; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 0.4rem 0.8rem; border-radius: var(--r-pill);
-  background: var(--up-soft); color: var(--up); border: 1px solid color-mix(in srgb, var(--up) 35%, transparent);
+  font-weight: 800; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.38rem 0.85rem; border-radius: var(--r-pill);
+  color: var(--mgs-lime); border: 1.5px solid var(--mgs-lime); background: transparent;
 }
-.live-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 60%, transparent); animation: livepulse 1.6s infinite; }
-.live-badge.offline { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 32%, transparent); }
+.live-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mgs-lime); box-shadow: 0 0 0 0 color-mix(in srgb, var(--mgs-lime) 60%, transparent); animation: livepulse 1.6s infinite; }
+.live-badge.offline { color: var(--warn); border-color: var(--warn); }
 .live-badge.offline .dot { background: var(--warn); animation: none; }
-@keyframes livepulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 55%, transparent);} 70% { box-shadow: 0 0 0 8px transparent;} 100% { box-shadow: 0 0 0 0 transparent;} }
+@keyframes livepulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mgs-lime) 55%, transparent);} 70% { box-shadow: 0 0 0 8px transparent;} 100% { box-shadow: 0 0 0 0 transparent;} }
 
-.progress-wrap { display: flex; flex-direction: column; gap: 0.3rem; min-width: 180px; }
-.progress-line { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-.progress-track { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
-.progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand), #38bdf8); transition: width var(--dur-slow) var(--ease-out); }
+.progress-wrap { display: flex; flex-direction: column; gap: 0.3rem; min-width: 190px; }
+.progress-line { display: flex; justify-content: space-between; gap: 0.8rem; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+.progress-line b { color: var(--text); }
+.progress-track { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; background: var(--mgs-lime); transition: width var(--dur-slow) var(--ease-out); }
 
 .board-grid {
   display: grid;
@@ -81,28 +98,45 @@
 @media (min-width: 640px) { .years-grid { grid-template-columns: 1fr 1fr; } }
 
 .section-title {
-  display: flex; align-items: center; gap: 0.6rem;
-  font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--text-muted); margin: 0.2rem 0.2rem 0.6rem;
+  display: flex; align-items: baseline; gap: 0.6rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  margin: 0.25rem 0.35rem 0.6rem;
+}
+.st-count {
+  font-family: var(--font-sans);
+  font-size: var(--fs-eyebrow); font-weight: 700; letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-/* Segmented control (phone view switcher) */
-.tabs { display: flex; gap: 0.3rem; padding: 0.3rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); overflow-x: auto; scrollbar-width: none; }
+/* View switcher: pills. Navy when active on Paper, lime on Midnight. */
+.tabs { display: flex; gap: 0.35rem; padding: 0.1rem 0.1rem 0.2rem; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
-  appearance: none; border: 0; background: transparent; color: var(--text-muted);
-  font-weight: 700; font-size: 0.85rem; padding: 0.5rem 0.95rem; border-radius: var(--r-pill);
-  cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background var(--dur-fast);
+  appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-weight: 700; font-size: 0.88rem; padding: 0.5rem 1rem; border-radius: var(--r-pill);
+  cursor: pointer; white-space: nowrap; transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast);
   min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
   touch-action: manipulation;
 }
-.tab.active { background: var(--brand); color: #fff; box-shadow: var(--shadow); }
+.tab:hover { border-color: var(--border-strong); }
+.tab.active { background: var(--highlight); color: var(--on-highlight); border-color: transparent; box-shadow: var(--shadow-sm); }
+[data-theme='dark'] .tab { background: transparent; color: var(--text-muted); }
+[data-theme='dark'] .tab.active { background: var(--highlight); color: var(--on-highlight); }
+
+/* Shared year-section heading: a small year-colour swatch + the year name in Playfair.
+   Year colours are fills here, never text (several fail as text on Midnight). */
+.year-title {
+  display: flex; align-items: center; gap: 0.55rem;
+  font-family: var(--font-display); font-weight: 700; color: var(--heading);
+}
+.year-title::before {
+  content: ''; flex: none; width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--accent);
+}
 
 .empty-state { text-align: center; color: var(--text-muted); padding: 3rem 1rem; }
 
 .footer-note { text-align: center; color: var(--text-faint); font-size: 0.78rem; padding: 0.5rem; }
 
-/* High-contrast: gradient-clipped title would render invisible — fall back to a solid colour. */
 @media (forced-colors: active) {
-  .brand h1 { -webkit-text-fill-color: CanvasText; color: CanvasText; background: none; }
+  .live-badge, .tab.active { border: 1px solid CanvasText; }
 }

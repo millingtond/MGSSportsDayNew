@@ -20,17 +20,14 @@
   import NowNext from '$lib/components/NowNext.svelte';
   import Schedule from '$lib/components/Schedule.svelte';
   import PhoneQr from '$lib/components/PhoneQr.svelte';
+  import { isKioskDisplay, setTheme } from '$lib/theme';
 
   let now = $state(Date.now());
   let selectedEvent = $state('');
   // Resolve view + kiosk at init (before first paint) so a projector doesn't paint at 1.0
   // and jump to the kiosk zoom, and phones don't flash the wide 'all' view first.
   let view = $state<string>(browser && window.innerWidth < 1100 ? 'school' : 'all');
-  let kiosk = $state(
-    browser &&
-      (new URLSearchParams(location.search).has('kiosk') ||
-        (window.innerWidth >= 1920 && window.matchMedia('(pointer: fine)').matches && !('ontouchstart' in window))),
-  );
+  let kiosk = $state(isKioskDisplay());
 
   // Attract mode (kiosk only): cycle the views unattended, pause when someone touches the
   // screen, and cut to a year the instant its result lands.
@@ -122,6 +119,10 @@
   let showFullResults = $state(false);
   $effect(() => {
     if (mode !== 'revealed') showFullResults = false;
+  });
+  // Midnight for the projector and for the Suspense/Reveal moments on every device; Paper otherwise.
+  $effect(() => {
+    setTheme(kiosk || mode === 'suspense' || (mode === 'revealed' && !showFullResults));
   });
   const schoolSorted = $derived(sortByPos(allForms(std), 'schoolPos'));
   const heroForms = $derived(view === 'all' ? schoolSorted.slice(0, 12) : schoolSorted);
@@ -376,18 +377,19 @@
         </div>
       {/key}
     {/if}
-    <header class="topbar">
+    <header class="topbar masthead" data-theme="dark">
       <div class="brand">
-        <div class="mark"><Crest /></div>
+        <div class="mark"><Crest decorative /></div>
         <div>
-          <h1>MGS Sports Day</h1>
-          <div class="sub">2026 · Live Scoreboard</div>
+          <div class="eyebrow-school">Manchester Grammar School</div>
+          <h1>Sports Day 2026</h1>
+          <div class="sub">Live scoreboard</div>
         </div>
       </div>
 
       <div class="status-cluster">
         {#if recordsBroken > 0}
-          <span class="tag" style="background:var(--gold-soft); color:#7a5c00;">🔥 {recordsBroken} record{recordsBroken === 1 ? '' : 's'} broken</span>
+          <span class="tag records-tag">🔥 {recordsBroken} record{recordsBroken === 1 ? '' : 's'} broken</span>
         {/if}
         <div class="progress-wrap">
           <div class="progress-line">
@@ -491,10 +493,10 @@
 {#snippet schoolCard(forms: FormStanding[], capped: boolean)}
   {@const showPodium = (forms[0]?.total ?? 0) > 0}
   <section class="card school-card">
-    <div class="section-title">
-      <span class="st-emblem"><Crest /></span> Whole School
-      {#if capped}<span class="muted">· Top {forms.length}</span>{/if}
-    </div>
+    <h2 class="section-title">
+      Whole School
+      {#if capped}<span class="st-count">Top {forms.length}</span>{/if}
+    </h2>
     {#if showPodium}
       <Podium forms={forms.slice(0, 3)} lead={schoolLead} />
       <div class="rows rows-rest">
@@ -540,14 +542,13 @@
     position: fixed; left: 50%; top: calc(0.6rem + env(safe-area-inset-top)); transform: translateX(-50%);
     z-index: 60; appearance: none; cursor: pointer; white-space: nowrap;
     font-weight: 800; font-size: 0.9rem; padding: 0.5rem 1.1rem; border-radius: var(--r-pill);
-    background: var(--gold-soft); color: #7a5c00; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: var(--shadow);
+    background: var(--gold-soft); color: #7a5200; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: var(--shadow);
   }
   .back-champs:hover { filter: brightness(0.97); }
 
   .school-card { padding: 0.6rem 0.6rem 0.8rem; }
   .school-card .rows { display: flex; flex-direction: column; gap: 0.1rem; }
   .school-card .rows-rest { margin-top: 0.4rem; }
-  .st-emblem { width: 1.4rem; height: 1.4rem; display: inline-grid; place-items: center; }
 
   /* Result / new-leader / new-record flash, tinted to the form that earned it. */
   .flash {
@@ -556,11 +557,13 @@
     color: #fff;
     box-shadow: var(--shadow-lg);
     animation: flash-in 0.45s var(--ease-spring) both, flash-out 0.5s ease 6s forwards;
+    /* The form's colour, deepened toward MGS midnight so white text always clears AA. */
     background: linear-gradient(90deg,
-      color-mix(in srgb, var(--flash-accent) 72%, #06101f),
-      color-mix(in srgb, var(--flash-accent) 38%, #06101f));
+      color-mix(in srgb, var(--flash-accent) 62%, var(--mgs-midnight)),
+      color-mix(in srgb, var(--flash-accent) 30%, var(--mgs-midnight)));
+    border-bottom: 3px solid var(--flash-accent);
   }
-  .flash.record { color: #2a1c00; background: linear-gradient(90deg, #f5b301, #f97316); }
+  .flash.record { color: var(--on-gold); background: var(--gold); border-bottom-color: var(--gold-text); }
   .flash-body { display: flex; align-items: center; justify-content: center; gap: 0.85rem; max-width: 1100px; margin: 0 auto; }
   .flash-chip {
     flex: none; font-weight: 900; font-size: clamp(1.05rem, 2.6vw, 1.7rem);
@@ -568,7 +571,7 @@
     box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18);
   }
   .flash-text { text-align: left; min-width: 0; }
-  .flash-main { font-weight: 900; font-size: clamp(1rem, 2.6vw, 1.55rem); letter-spacing: 0.02em; line-height: 1.05; }
+  .flash-main { font-family: var(--font-display); font-variant-numeric: lining-nums; font-weight: 700; font-size: clamp(1.1rem, 2.8vw, 1.7rem); line-height: 1.05; }
   .flash-sub { font-weight: 700; font-size: clamp(0.85rem, 2vw, 1.2rem); opacity: 0.96; }
   @keyframes flash-in { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @keyframes flash-out { to { transform: translateY(-100%); opacity: 0; } }
@@ -595,7 +598,7 @@
     font-weight: 700; font-size: 0.9rem; padding: 0.5rem 0.9rem; border-radius: var(--r-pill); cursor: pointer;
     transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
   }
-  .ev-chip.active { background: var(--brand); color: #fff; border-color: transparent; box-shadow: var(--shadow); }
+  .ev-chip.active { background: var(--highlight); color: var(--on-highlight); border-color: transparent; box-shadow: var(--shadow); }
 
   /* Attract-mode indicator + ambient insight (kiosk) */
   .auto-pill {
@@ -608,7 +611,7 @@
     white-space: nowrap;
   }
   .auto-pill.paused { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
-  .insight { color: color-mix(in srgb, var(--gold) 82%, white); font-weight: 700; }
+  .insight { color: var(--gold-text); font-weight: 700; }
 
   /* Spectator QR (kiosk only) — sits inline at the bottom-right, beside the ticker, so it
      reserves its own space and never overlaps the standings. The ticker flexes to fill the rest. */

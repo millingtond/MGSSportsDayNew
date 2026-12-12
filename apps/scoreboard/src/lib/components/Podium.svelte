@@ -64,7 +64,7 @@
     font-size: clamp(0.95rem, 2.4vw, 1.5rem);
     padding: 0.2em 0.5em;
     border-radius: var(--r-md);
-    box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14), var(--shadow-sm);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), var(--shadow-sm);
     max-width: 100%;
     overflow: hidden;
     white-space: nowrap;
@@ -92,7 +92,7 @@
     align-items: center;
     gap: 0.05rem;
   }
-  .pts { font-weight: 900; font-size: clamp(1.5rem, 4vw, 2.8rem); line-height: 1; }
+  .pts { font-weight: 800; font-size: clamp(1.5rem, 4vw, 2.8rem); line-height: 1; color: var(--heading); }
   .pts-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
   .lead {
     margin-top: 0.2rem;
@@ -100,7 +100,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: #2a1c00;
+    color: var(--on-gold);
     background: var(--gold);
     padding: 0.12rem 0.45rem;
     border-radius: var(--r-pill);
@@ -108,13 +108,13 @@
 
   /* Champion: taller block, gold frame, glow. */
   .p1 .block {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 30%, var(--surface-2)), color-mix(in srgb, var(--gold) 12%, var(--surface-2)));
-    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
-    box-shadow: 0 -6px 26px color-mix(in srgb, var(--gold) 22%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 26%, var(--surface)), color-mix(in srgb, var(--gold) 10%, var(--surface)));
+    border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+    box-shadow: 0 -6px 22px color-mix(in srgb, var(--gold) 18%, transparent);
     padding-top: 1.4rem;
     padding-bottom: 0.9rem;
   }
-  .p1 .pts { color: var(--gold); text-shadow: 0 0 22px color-mix(in srgb, var(--gold) 45%, transparent); }
+  .p1 .pts { color: var(--gold-text); }
   .p2 .block { padding-top: 0.9rem; }
   .p3 .block { padding-top: 0.6rem; }
 </style>

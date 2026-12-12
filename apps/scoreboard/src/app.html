@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" />
@@ -8,6 +8,16 @@
     <meta name="theme-color" content="#002b5c" />
     <meta name="description" content="Live results for MGS Sports Day" />
     <title>MGS Sports Day — Live Scoreboard</title>
+    <script>
+      // Pre-paint theme: Midnight on the projector kiosk, Paper everywhere else.
+      // Mirrors isKioskDisplay() in src/lib/theme.ts.
+      try {
+        if (
+          new URLSearchParams(location.search).has('kiosk') ||
+          (innerWidth >= 1920 && matchMedia('(pointer: fine)').matches && !('ontouchstart' in window))
+        ) document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

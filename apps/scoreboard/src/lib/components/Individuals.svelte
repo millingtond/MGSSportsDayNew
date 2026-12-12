@@ -14,7 +14,7 @@
       {@const rows = byYear[year] ?? []}
       {#if rows.length}
         <section class="card ind-year" style="--accent:{YEAR_META[year]?.colour ?? '#888'}">
-          <header class="iy-head">{YEAR_META[year]?.label ?? year} · Top Athletes</header>
+          <h3 class="iy-head year-title">{YEAR_META[year]?.label ?? year} <span class="iy-sub">Top athletes</span></h3>
           <ol>
             {#each rows as a (a.name)}
               <li class:top={a.pos === 1}>
@@ -41,11 +41,14 @@
 <style>
   .ind-grid { display: grid; gap: clamp(0.75rem, 1.5vw, 1.2rem); grid-template-columns: 1fr; }
   @media (min-width: 720px) { .ind-grid { grid-template-columns: 1fr 1fr; } }
-  .ind-year { padding: 0.6rem; border-top: 3px solid color-mix(in srgb, var(--accent) 75%, transparent); }
+  .ind-year { padding: 0.6rem; border-top: 4px solid var(--accent); }
   .iy-head {
-    font-weight: 800; font-size: 1.05rem; padding: 0.3rem 0.5rem 0.6rem;
-    color: color-mix(in srgb, var(--accent) 85%, white);
+    font-size: 1.2rem; padding: 0.3rem 0.5rem 0.6rem;
     border-bottom: 1px solid var(--border); margin-bottom: 0.3rem;
+  }
+  .iy-sub {
+    font-family: var(--font-sans); font-size: var(--fs-eyebrow); font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--text-muted);
   }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.12rem; }
   li { display: flex; align-items: center; gap: 0.6rem; padding: 0.36rem 0.5rem; border-radius: var(--r-sm); }

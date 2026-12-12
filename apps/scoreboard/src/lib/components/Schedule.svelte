@@ -92,8 +92,8 @@
   .late {
     font-size: 0.8rem;
     font-weight: 800;
-    color: #b45309;
-    background: var(--gold-soft, #fef3c7);
+    color: var(--warn);
+    background: var(--warn-soft);
     padding: 0.15rem 0.6rem;
     border-radius: var(--r-pill);
   }
@@ -116,7 +116,7 @@
   .trow:first-child { border-top: 0; }
   .trow.past { opacity: 0.5; }
   .trow.now {
-    background: color-mix(in srgb, var(--brand) 10%, transparent);
+    background: color-mix(in srgb, var(--highlight) 10%, transparent);
     border-radius: var(--r-md);
     border-top-color: transparent;
   }
@@ -133,8 +133,8 @@
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #fff;
-    background: #ef4444;
+    color: var(--surface);
+    background: var(--down);
     padding: 0.05rem 0.35rem;
     border-radius: var(--r-pill);
     width: fit-content;
@@ -164,6 +164,6 @@
     border-left-color: var(--border);
   }
   .sitem.done .txt { color: var(--text-muted); }
-  .check { color: #16a34a; font-weight: 900; }
+  .check { color: var(--up-text); font-weight: 900; }
   .area { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
 </style>

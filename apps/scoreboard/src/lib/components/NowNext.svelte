@@ -74,12 +74,12 @@
     min-width: 0;
     padding: 0.45rem 0.85rem;
     border-radius: var(--r-md);
-    background: var(--surface-2);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-left: 4px solid var(--c, var(--brand));
   }
   .nn.now {
-    background: color-mix(in srgb, var(--c) 16%, var(--surface-2));
+    background: color-mix(in srgb, var(--c) 12%, var(--surface));
     border-color: color-mix(in srgb, var(--c) 40%, var(--border));
   }
   .nn.field {
@@ -99,7 +99,7 @@
     white-space: nowrap;
   }
   .nn.now .tag {
-    color: color-mix(in srgb, var(--c) 75%, var(--text));
+    color: var(--text);
   }
   .lab {
     font-weight: 800;
@@ -132,14 +132,14 @@
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 50%;
-    background: #ef4444;
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+    background: var(--down);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--down) 60%, transparent);
     animation: pulse 1.6s infinite;
   }
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
-    70% { box-shadow: 0 0 0 0.5rem rgba(239, 68, 68, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--down) 60%, transparent); }
+    70% { box-shadow: 0 0 0 0.5rem transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pulse { animation: none; }

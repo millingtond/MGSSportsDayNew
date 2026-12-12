@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Standings, RecordDoc } from '@mgs/config-types';
-  import { contrastText, formatMark } from '@mgs/ui';
+  import { formatMark } from '@mgs/ui';
   import { season, YEAR_ORDER, YEAR_META } from '../season.svelte';
 
   let { standings }: { standings: Standings } = $props();
@@ -31,7 +31,7 @@
       {@const recs = recordsForYear(year)}
       {#if recs.length}
         <section class="card rec-year" style="--accent:{YEAR_META[year]?.colour ?? '#888'}">
-          <header class="ry-head">{YEAR_META[year]?.label ?? year}</header>
+          <h3 class="ry-head year-title">{YEAR_META[year]?.label ?? year}</h3>
           <div class="rec-rows">
             {#each recs as r (r.id)}
               {@const k = kind(r)}
@@ -71,10 +71,9 @@
   .rec-head-note { font-size: 0.95rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.8rem; }
   .rec-grid { display: grid; gap: clamp(0.75rem, 1.5vw, 1.2rem); grid-template-columns: 1fr; }
   @media (min-width: 720px) { .rec-grid { grid-template-columns: 1fr 1fr; } }
-  .rec-year { padding: 0.6rem; }
+  .rec-year { padding: 0.6rem; border-top: 4px solid var(--accent); }
   .ry-head {
-    font-weight: 800; font-size: 1.05rem; padding: 0.3rem 0.5rem 0.6rem;
-    color: color-mix(in srgb, var(--accent) 85%, white);
+    font-size: 1.2rem; padding: 0.3rem 0.5rem 0.6rem;
     border-bottom: 1px solid var(--border); margin-bottom: 0.4rem;
   }
   .rec-rows { display: flex; flex-direction: column; gap: 0.15rem; }
@@ -83,7 +82,7 @@
     align-items: center; gap: 0.5rem; padding: 0.38rem 0.5rem; border-radius: var(--r-sm);
   }
   .rec-row.beat { background: color-mix(in srgb, var(--gold) 20%, transparent); }
-  .rec-row.equal { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+  .rec-row.equal { background: var(--surface-3); }
   .rr-event { font-weight: 800; font-size: 0.92rem; }
   .rr-standing { font-size: 0.86rem; display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; min-width: 0; }
   .rr-mark { font-size: 0.98rem; }
@@ -93,7 +92,7 @@
   .rr-current { justify-self: end; text-align: right; }
   .rr-best { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
   .badge { font-size: 0.76rem; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: var(--r-pill); white-space: nowrap; }
-  .badge.beat { background: var(--gold); color: #3a2c00; }
-  .badge.equal { background: var(--brand-soft, color-mix(in srgb, var(--brand) 18%, transparent)); color: var(--brand); }
+  .badge.beat { background: var(--gold); color: var(--on-gold); }
+  .badge.equal { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
   .empty-state { text-align: center; color: var(--text-muted); padding: 2.5rem 1rem; }
 </style>
