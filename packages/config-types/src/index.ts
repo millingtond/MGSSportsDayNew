@@ -19,6 +19,15 @@ export type SeasonStatus = 'active' | 'locked' | 'archived';
 // ---------------------------------------------------------------------------
 export const SEASON_ID = '2026';
 
+/** A time stored either as epoch ms or as a Firestore Timestamp. */
+export type TimeValue = number | { toMillis(): number } | null | undefined;
+/** Epoch ms from a TimeValue (null when absent). */
+export function toMillis(v: TimeValue): number | null {
+  if (v == null) return null;
+  if (typeof v === 'number') return v;
+  return typeof v.toMillis === 'function' ? v.toMillis() : null;
+}
+
 /**
  * The calendar year a season id stands for: '2026' -> '2026', '2027-dryrun' -> '2027'.
  * Ids that don't start with a year (test seasons) come back unchanged.
@@ -45,6 +54,8 @@ export interface Form {
   label: string; // '7B' or 'JLL/DWI'
   colour: string; // hex (per-form chip colour)
   order: number; // display order within year
+  /** Optional: how the announcer should say it, e.g. 'nine, A-A-G, P-H'. */
+  pronounce?: string;
 }
 
 export interface EventDef {
@@ -185,7 +196,12 @@ export interface Submission {
   attribution: SubmissionAttribution;
   clientCreatedAt: number; // Date.now() on device (offline-safe ordering)
   clientSubmissionId: string;
-  syncedAt: number | null;
+  /**
+   * When the write reached the server: a Firestore server timestamp (written as serverTimestamp()
+   * by the entry app, so a result queued offline gets the time it actually synced). Older docs
+   * hold null. Read it with toMillis().
+   */
+  syncedAt: TimeValue;
   note?: string | null; // e.g. "possible record" flag text
   winnerMark?: number | null; // optional winning time (seconds) / distance (metres), for record checking
   clarification?: SubmissionClarification | null; // present only while status === 'clarify'

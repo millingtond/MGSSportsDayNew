@@ -1,5 +1,5 @@
 /** Client-side result exports for the school's records + post-event verification. */
-import type { Standings, Contest, RecordDoc, SeasonConfig, Submission } from '@mgs/config-types';
+import { toMillis, type Standings, type Contest, type RecordDoc, type SeasonConfig, type Submission } from '@mgs/config-types';
 import { sortByPos } from '@mgs/ui';
 
 function triggerDownload(filename: string, content: string, type: string): void {
@@ -101,7 +101,7 @@ export function exportSubmissionsCsv(subs: Submission[], formLabel: Record<strin
         s.attribution?.areaCode ?? '',
         s.attribution?.prefectName ?? '',
         s.note ?? '',
-        s.syncedAt ? localDt(s.syncedAt) : '',
+        toMillis(s.syncedAt) ? localDt(toMillis(s.syncedAt)!) : '',
         s.attribution?.deviceId ?? '',
         s.id,
       ]),

@@ -127,22 +127,22 @@
   }
 
   // ---- Forms roster editor ----
-  let formEdits = $state<Record<string, { code: string; label: string; colour: string }>>({});
+  let formEdits = $state<Record<string, { code: string; label: string; colour: string; pronounce: string }>>({});
   let savingForm = $state<string | null>(null);
   let formInit: string | null = null;
   $effect(() => {
-    const sig = data.forms.map((f) => `${f.id}:${f.code}:${f.label}:${f.colour}`).join('|');
+    const sig = data.forms.map((f) => `${f.id}:${f.code}:${f.label}:${f.colour}:${f.pronounce ?? ''}`).join('|');
     if (sig !== formInit) {
       formInit = sig;
-      const next: Record<string, { code: string; label: string; colour: string }> = {};
-      for (const f of data.forms) next[f.id] = { code: f.code, label: f.label, colour: f.colour };
+      const next: Record<string, { code: string; label: string; colour: string; pronounce: string }> = {};
+      for (const f of data.forms) next[f.id] = { code: f.code, label: f.label, colour: f.colour, pronounce: f.pronounce ?? '' };
       formEdits = next;
     }
   });
 
   function formDirty(f: Form): boolean {
     const e = formEdits[f.id];
-    return !!e && (e.code !== f.code || e.label !== f.label || e.colour !== f.colour);
+    return !!e && (e.code !== f.code || e.label !== f.label || e.colour !== f.colour || e.pronounce.trim() !== (f.pronounce ?? ''));
   }
 
   async function saveFormRow(f: Form) {
@@ -150,8 +150,10 @@
     if (!e) return;
     savingForm = f.id;
     try {
-      await saveForm(f.id, { code: e.code, label: e.label, colour: e.colour });
-      await recomputeStandings();
+      const scored = e.code !== f.code || e.label !== f.label || e.colour !== f.colour;
+      await saveForm(f.id, { code: e.code, label: e.label, colour: e.colour, pronounce: e.pronounce.trim().slice(0, 80) });
+      // Only what the board shows needs a recompute; the announcer's pronunciation doesn't.
+      if (scored) await recomputeStandings();
       toast.success(`${f.label} updated.`);
     } catch (err) {
       toast.error(errMessage(err));
@@ -233,7 +235,7 @@
   <!-- Forms roster -->
   <section class="card section-card">
     <div class="section-title">👕 Forms roster</div>
-    <p class="muted small">Rename codes/labels (e.g. updating Year 9 / Year 10 tutor-pair codes) and adjust chip colours. Each save recomputes standings.</p>
+    <p class="muted small">Rename codes/labels (e.g. updating Year 9 / Year 10 tutor-pair codes) and adjust chip colours. Each save recomputes standings. <b>Say it as</b> is optional: it tells the Announcer page how to read a form's name aloud.</p>
     {#each YEAR_ORDER as year (year)}
       <div class="roster-year">
         <div class="ry-head" style="--accent:{YEAR_META[year]?.colour ?? '#888'}">
@@ -251,6 +253,14 @@
               />
               <input class="code" type="text" aria-label="Code" bind:value={formEdits[f.id].code} />
               <input class="label" type="text" aria-label="Label" bind:value={formEdits[f.id].label} />
+              <input
+                class="say"
+                type="text"
+                aria-label="How the announcer says {f.label}"
+                placeholder="Say it as… (optional)"
+                maxlength="80"
+                bind:value={formEdits[f.id].pronounce}
+              />
               <button
                 class="btn btn-primary"
                 disabled={savingForm === f.id || !formDirty(f)}
@@ -298,12 +308,13 @@
     border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
   }
   .form-rows { display: flex; flex-direction: column; gap: 0.4rem; }
-  .form-row { display: grid; grid-template-columns: 3rem 1fr 1fr auto; gap: 0.5rem; align-items: center; }
+  .form-row { display: grid; grid-template-columns: 3rem 1fr 1fr 1.3fr auto; gap: 0.5rem; align-items: center; }
   /* color inputs aren't covered by the global 44px control rule (its selector lists text/number/etc.) */
   .form-row .colour { width: 3rem; height: 44px; padding: 0.1rem; border-radius: var(--r-sm); cursor: pointer; }
   @media (max-width: 560px) {
     .form-row { grid-template-columns: 3rem 1fr auto; }
     .form-row .label { grid-column: 2 / 4; }
+    .form-row .say { grid-column: 1 / 4; }
     .form-rows { gap: 0.6rem; }
   }
 </style>
