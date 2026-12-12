@@ -14,13 +14,13 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 
 ## ✅ T‑minus: pre‑flight (the day before / that morning)
 
-- [ ] **Wipe the test data.** Admin → **Config → Danger zone → Reset season**. The board should go blank (0 of 100).
+- [ ] **Wipe the test data.** Admin → **Config → Danger zone → Reset season**. The board should go blank (0 of 100). *(Reset keeps station access codes, so printed QR cards survive it.)*
 - [ ] **Board is Live.** Admin → **Dashboard** → confirm the status strip says *Board is LIVE* (not Suspense).
 - [ ] **Add your helpers as admins.** Admin → **Admins** → add each tent helper's email (they each create an account first, then you add them).
-- [ ] **Generate a code per station.** Admin → **Access codes** → one per marshal point (e.g. `100m‑Finish`, `Long‑Jump`), scoped to that station's event(s), `maxMints` = how many phones share it. **Print the QR cards.**
+- [ ] **Generate a code per station.** Admin → **Access codes** → one per marshal point (e.g. `100m‑Finish`, `Long‑Jump`), scoped to that station's event(s), `maxMints` = how many phones share it. **Print the QR cards.** Delete any leftover test codes.
 - [ ] **Print the paper backups.** `print/backup-by-station.pdf` — give each marshal **their event's sheets** as a Plan B. (Regenerate with `pnpm sheets` if you changed the roster.)
 - [ ] **Put the board up.** Open the scoreboard with `?kiosk=1`, press **F11** (full‑screen), and set the display to **never sleep**.
-- [ ] **One live rehearsal result.** Have one phone scan → submit a result → tent commits → watch the board move. Then **Reset season** once more so you start clean.
+- [ ] **One live rehearsal result.** Make a separate **Rehearsal** code (so no station card loses a phone slot), have one phone scan it → submit a result → tent commits → watch the board move. Then **Reset season** once more so you start clean, and **delete the Rehearsal code** (that also signs out the phone that used it). The station codes and their printed cards are untouched.
 
 ---
 
@@ -36,8 +36,11 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 
 1. **Events run.** Prefects submit after each race; the tent commits from the Queue; the board moves live.
 2. **Keep the queue drained.** Commit agreed results as they land (keyboard: **J/K** to move, **Enter** to commit, **C** for all‑agreed). Don't let a backlog build before announcements.
-3. **Before the final announcements** (e.g. before the relays, or before prize‑giving): Admin → **Dashboard → Suspense**. The public board hides the live result so the winner stays a secret.
-4. **The reveal.** When you're ready to announce: **Reveal Champions** → the board plays the champion animation with confetti. **Go Live** afterwards to return to normal.
+3. **Before the final announcements** (e.g. before the relays, or before prize‑giving):
+   1. Drain the queue and ask every tent laptop to **stop committing**.
+   2. Admin → **Dashboard → ♻️ Recompute now**, and wait for *"Standings recomputed."* **Press it even if the dashboard says "up to date"**: if two laptops committed at the same moment, the board can end up one result behind, and the "up to date" check can't detect that case.
+   3. Admin → **Dashboard → Suspense**. The public board hides the live result so the winner stays a secret.
+4. **The reveal.** If anything was committed or corrected during Suspense, press **♻️ Recompute now** again first. Then, when you're ready to announce: **Reveal Champions** → the board plays the champion animation with confetti. **Go Live** afterwards to return to normal.
 
 ---
 
@@ -53,7 +56,8 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 | **The big screen froze** | It auto‑reloads if data stops arriving. If not, just **refresh the page** (the board is read‑only — refreshing loses nothing). |
 | **A station code leaked / wrong people using it** | Admin → **Access codes** → **disable** that code. Prefects minted from it lose access within a few minutes. Issue a fresh code. |
 | **The tent laptop drops offline** | The status strip turns to **⚠ Offline — reconnecting** — *stop committing* until it says **Live data** again, so you're not acting on stale info. |
-| **You need to start completely fresh** | Admin → **Config → Danger zone → Reset season**. Wipes all results/submissions, reseeds a blank season, sets the board back to Live. |
+| **The board looks a result behind** | Admin → **Dashboard → ♻️ Recompute now**. Safe to press any time — it re‑derives the whole table from the committed results. |
+| **You need to start completely fresh** | Admin → **Config → Danger zone → Reset season**. Wipes all results/submissions and the audit log, reseeds a blank season, sets the board back to Live. Station access codes are **kept**, so the printed QR cards keep working. |
 
 ---
 
