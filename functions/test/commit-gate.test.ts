@@ -296,3 +296,28 @@ describe('recomputing standings after a correction', () => {
     expect(table(await standings(seasonId)).forms).toEqual(corrected.forms);
   });
 });
+
+// =========================================================================================
+// Uses the LIVE season id on purpose: only a live ('2026') reset touches the global
+// collections. Safe — the emulator guard guarantees this is a throwaway demo-* project.
+describe('Reset season (seedSeason force on the live season)', () => {
+  it('keeps station access codes, so printed QR cards still work, but clears results, submissions and audit', async () => {
+    const LIVE = '2026';
+    await call(fns.seedSeason, { seasonId: LIVE, force: true });
+    const forms = await y9Forms(LIVE);
+    await call(fns.commitContest, { seasonId: LIVE, contestId: CONTEST, placements: inOrder(forms) });
+    await db.doc('accessCodes/station-100m').set({ codeHash: 'h', areaCode: '100m-Finish', eventScope: ['100m'], active: true });
+    await db.doc(`submissions/${LIVE}__dev1__${CONTEST}`).set({ seasonId: LIVE, contestId: CONTEST, status: 'pending' });
+
+    await call(fns.seedSeason, { seasonId: LIVE, force: true });
+
+    const code = await db.doc('accessCodes/station-100m').get();
+    expect(code.exists).toBe(true);
+    expect(code.get('active')).toBe(true);
+    expect((await contest(LIVE, CONTEST)).status).toBe('outstanding');
+    expect((await standings(LIVE)).progress.committed).toBe(0);
+    expect((await db.collection('submissions').where('seasonId', '==', LIVE).get()).empty).toBe(true);
+    const audit = await db.collection('audit').get();
+    expect(audit.docs.map((d) => d.get('reason'))).toEqual(['season reset from seed']);
+  });
+});

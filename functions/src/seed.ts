@@ -107,11 +107,15 @@ export const seedSeason = onCall({ region: REGION }, async (req: CallableRequest
 
   await batch.commit();
 
-  // A LIVE reset is a true clean slate — clear the global (not season-scoped) access codes and
-  // audit log AFTER the reseed succeeds, so a mid-run failure leaves them intact (retryable).
-  // (Done before the writeAudit below, so the fresh audit keeps just this reset entry.)
+  // A LIVE reset also clears the global audit log, AFTER the reseed succeeds so a mid-run
+  // failure leaves it intact (retryable). Done before the writeAudit below, so the fresh audit
+  // keeps just this reset entry.
+  // Station ACCESS CODES ARE KEPT: the runbook resets after the rehearsal, by which point the QR
+  // cards are printed — wiping the codes would leave every marshal with a dead card on the day.
+  // Test codes are removed individually on the Access codes page (deleteCode also revokes any
+  // phones minted from them, which a bulk delete here never did).
   if (force && seasonId === SEASON_ID) {
-    await Promise.all([db.recursiveDelete(db.collection('accessCodes')), db.recursiveDelete(db.collection('audit'))]);
+    await db.recursiveDelete(db.collection('audit'));
   }
 
   await writeAudit(

@@ -110,7 +110,7 @@
       title: dry ? `Reset the “${getSeasonId()}” rehearsal season?` : 'Reset the whole season?',
       message: dry
         ? `Wipes the “${getSeasonId()}” rehearsal season's results, submissions, records and standings and reloads the default data. The LIVE season is untouched. Cannot be undone.`
-        : 'A FULL clean slate: wipes all committed results, submissions, record marks, standings, AND the access codes and audit log, then reloads the default 2026 data. Cannot be undone.',
+        : 'Wipes all committed results, submissions, record marks, standings and the audit log, then reloads the default 2026 data. Station access codes are KEPT, so printed QR cards keep working (delete any test codes on the Access codes page). Cannot be undone.',
       confirmLabel: dry ? 'Reset rehearsal' : 'Yes, reset everything',
       danger: true,
     });
@@ -272,7 +272,7 @@
     <div class="toggle">
       <div>
         <div class="t-name">Reset &amp; re-seed season</div>
-        <div class="t-sub">A full clean slate — wipes all results, submissions, records, standings, <b>access codes and the audit log</b>, then reloads the default 2026 data. (A dry-run reset only wipes that rehearsal season.)</div>
+        <div class="t-sub">Wipes all results, submissions, records, standings and <b>the audit log</b>, then reloads the default 2026 data. <b>Station access codes are kept</b>, so printed QR cards keep working — delete test codes on the Access codes page. (A dry-run reset only wipes that rehearsal season.)</div>
       </div>
       <button class="btn btn-danger" disabled={busy} onclick={resetSeason}>Reset season</button>
     </div>
