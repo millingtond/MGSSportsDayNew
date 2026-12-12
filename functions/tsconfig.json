@@ -12,5 +12,5 @@
       "@mgs/season-data": ["../tools/seed/src/data.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "test", "vitest.config.ts"]
 }

@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "main": "lib/index.js",
-  "engines": { "node": "22" },
+  "engines": {
+    "node": "22"
+  },
   "scripts": {
     "build": "node esbuild.config.mjs",
     "typecheck": "tsc --noEmit",
-    "serve": "pnpm build && firebase emulators:start --only functions,firestore,auth"
+    "serve": "pnpm build && firebase emulators:start --only functions,firestore,auth",
+    "test:emulator": "vitest run"
   },
   "dependencies": {
     "firebase-admin": "^13.10.0",
@@ -17,6 +20,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "esbuild": "^0.21.5",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
 }
