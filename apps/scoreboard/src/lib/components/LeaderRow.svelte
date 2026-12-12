@@ -2,6 +2,8 @@
   import type { FormStanding } from '@mgs/config-types';
   import { chipStyle, type Delta } from '@mgs/ui';
   import AnimatedNumber from './AnimatedNumber.svelte';
+  import FollowStar from './FollowStar.svelte';
+  import { follow, followEnabled } from '$lib/follow.svelte';
 
   let {
     place,
@@ -20,6 +22,8 @@
     /** Points ahead of the next form (shown only on the #1 row). */
     lead?: number;
   } = $props();
+
+  const followed = $derived(followEnabled && follow.formId === form.formId);
 
   let prev = form.total;
   let bump = $state(false);
@@ -48,7 +52,7 @@
   });
 </script>
 
-<div class="row" class:bump class:top={place === 1} class:podium={place <= 3} style="--row-accent:{accent}">
+<div class="row" class:bump class:top={place === 1} class:podium={place <= 3} class:followed style="--row-accent:{accent}">
   <div class="place num">
     {#if place <= 3}<span class="medal m{place}">{place}</span>{:else}{place}{/if}
   </div>
@@ -58,6 +62,7 @@
     <span class="sub">
       {#if variant === 'school'}<span class="yr">{form.year.replace('Y', 'Year ')}</span>{/if}
       {#if place === 1 && lead > 0}<span class="lead">▲ leading by {lead}</span>{/if}
+      <FollowStar formId={form.formId} label={form.label} />
     </span>
   </div>
   {#if variant === 'school'}
@@ -92,6 +97,8 @@
     box-shadow: inset 4px 0 0 var(--row-accent), inset 0 0 0 1px color-mix(in srgb, var(--row-accent) 38%, transparent);
   }
   .row.bump { animation: bump 1.1s var(--ease-out); }
+  /* The form this phone follows: a ring in the theme highlight, on every view. */
+  .row.followed { outline: 2px solid var(--highlight); outline-offset: -2px; }
   @keyframes bump {
     0% { background: color-mix(in srgb, var(--highlight) 22%, transparent); transform: scale(1.012); }
     100% { transform: scale(1); }

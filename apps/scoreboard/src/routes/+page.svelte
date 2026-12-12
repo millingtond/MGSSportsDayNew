@@ -7,6 +7,7 @@
   import type { FormStanding } from '@mgs/config-types';
   import { season, startSeason, allForms, formsForYear, contestWinner, YEAR_ORDER, YEAR_META } from '$lib/season.svelte';
   import LeaderRow from '$lib/components/LeaderRow.svelte';
+  import FollowBar from '$lib/components/FollowBar.svelte';
   import YearPanel from '$lib/components/YearPanel.svelte';
   import Podium from '$lib/components/Podium.svelte';
   import Ticker from '$lib/components/Ticker.svelte';
@@ -405,6 +406,7 @@
         {/if}
       </div>
     </header>
+    {#if !kiosk}<FollowBar />{/if}
 
     <nav class="tabs">
       {#each tabs as t}

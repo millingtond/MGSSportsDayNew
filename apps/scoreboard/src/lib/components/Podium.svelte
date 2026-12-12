@@ -2,6 +2,8 @@
   import type { FormStanding } from '@mgs/config-types';
   import { chipStyle } from '@mgs/ui';
   import AnimatedNumber from './AnimatedNumber.svelte';
+  import FollowStar from './FollowStar.svelte';
+  import { follow, followEnabled } from '$lib/follow.svelte';
 
   // forms must be the top-3, already sorted (index 0 = champion).
   let { forms, lead = 0 }: { forms: FormStanding[]; lead?: number } = $props();
@@ -27,10 +29,10 @@
 
 <div class="podium" aria-label="Top three forms">
   {#each slots as s (s.form.formId)}
-    <div class="slot p{s.place}" class:champ={s.place === 1}>
+    <div class="slot p{s.place}" class:champ={s.place === 1} class:followed={followEnabled && follow.formId === s.form.formId}>
       <div class="medal m{s.place}">{s.place}</div>
       <div class="chip" style={chipStyle(s.form.colour)}>{s.form.code}</div>
-      <div class="name">{s.form.label}</div>
+      <div class="name">{s.form.label} <FollowStar formId={s.form.formId} label={s.form.label} /></div>
       {#if tally(s.form)}<div class="tally">{tally(s.form)}</div>{/if}
       <div class="block">
         <div class="pts num"><AnimatedNumber value={s.form.total} /></div>
@@ -42,6 +44,7 @@
 </div>
 
 <style>
+  .slot.followed .block { outline: 2px solid var(--highlight); outline-offset: 2px; }
   .podium {
     display: grid;
     grid-template-columns: 1fr 1.12fr 1fr;
