@@ -60,6 +60,19 @@ const records: RecordDoc[] = RECORDS.map((r, i) => {
 const st = computeStandings({ contests, records, forms, config });
 st.computedAt = Date.now();
 
+// Write the results + records themselves too (not just the derived standings), so the
+// Events / Records views and the admin app agree with the board.
+for (let i = 0; i < contests.length; i += 400) {
+  const batch = db.batch();
+  for (const c of contests.slice(i, i + 400)) batch.set(db.doc(`seasons/2026/contests/${c.id}`), c);
+  await batch.commit();
+}
+{
+  const batch = db.batch();
+  for (const r of records) batch.set(db.doc(`seasons/2026/records/${r.id}`), r);
+  await batch.commit();
+}
+
 await Promise.all([
   db.doc('standings/2026').set(st),
   db.doc('control/2026').set({ seasonId: '2026', mode: 'live', message: null, revealScope: null, updatedAt: Date.now(), updatedBy: 'pop' }),
