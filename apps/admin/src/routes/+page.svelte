@@ -328,32 +328,32 @@
   .mode-pill { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.35rem 0.8rem; border-radius: var(--r-pill); }
   .mode-pill.live { background: var(--up-soft); color: var(--up); }
   .mode-pill.suspense { background: var(--warn-soft); color: var(--warn); }
-  .mode-pill.revealed { background: var(--gold); color: #3a2c00; }
+  .mode-pill.revealed { background: var(--gold); color: var(--on-gold); }
   .control-btns { display: grid; gap: 0.7rem; grid-template-columns: 1fr; }
   @media (min-width: 720px) { .control-btns { grid-template-columns: repeat(3, 1fr); } }
   .mode-btn { border: 2px solid var(--border-strong); }
   /* Actionable (NOT the current mode) */
   .mode-btn.live:not(.is-current) { background: var(--brand); color: #fff; border-color: transparent; }
   .mode-btn.suspense:not(.is-current) { background: var(--surface); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
-  .mode-btn.reveal:not(.is-current) { background: var(--gold); color: #3a2c00; border-color: transparent; }
+  .mode-btn.reveal:not(.is-current) { background: var(--gold); color: var(--on-gold); border-color: transparent; }
   /* The CURRENT mode: "you are here" — solid + a check, not a faded disabled button */
   .mode-btn.is-current { opacity: 1 !important; cursor: default; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), var(--shadow); }
   .mode-btn.live.is-current { background: var(--up); color: #fff; border-color: transparent; }
   .mode-btn.suspense.is-current { background: var(--warn); color: #fff; border-color: transparent; }
-  .mode-btn.reveal.is-current { background: var(--gold); color: #3a2c00; border-color: transparent; }
+  .mode-btn.reveal.is-current { background: var(--gold); color: var(--on-gold); border-color: transparent; }
   .control-hint { font-size: 0.85rem; margin: 0.1rem 0.1rem 0; }
   .reveal-stages { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.85rem; border-radius: var(--r-md); background: color-mix(in srgb, var(--gold-soft) 45%, var(--surface)); border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent); }
-  .rs-label { font-size: 0.82rem; font-weight: 800; color: #7a5c00; }
+  .rs-label { font-size: 0.82rem; font-weight: 800; color: var(--gold-text); }
   .rs-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; }
   .rs-btn { min-height: 40px; padding: 0.45rem 0.9rem; font-size: 0.9rem; border: 1px solid var(--border-strong); background: var(--surface); }
-  .rs-btn.champions { background: var(--gold); color: #3a2c00; border-color: transparent; font-weight: 800; }
+  .rs-btn.champions { background: var(--gold); color: var(--on-gold); border-color: transparent; font-weight: 800; }
   .rs-btn.is-stage { box-shadow: inset 0 0 0 2px var(--brand); }
   .msg-row { display: flex; gap: 0.7rem; align-items: flex-end; flex-wrap: wrap; }
   .stat-card .of { font-size: 1rem; color: var(--text-faint); font-weight: 700; margin-left: 0.3rem; }
   .stat-card.link { text-decoration: none; color: inherit; transition: box-shadow var(--dur-fast), transform var(--dur-fast); }
   .stat-card.link:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
   .warn-v { color: var(--warn); }
-  .gold-v { color: var(--gold); }
+  .gold-v { color: var(--gold-text); }
   .export-card { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
   .fresh-card { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; }
   .fresh-card.stale { border: 2px solid color-mix(in srgb, var(--warn) 50%, transparent); background: color-mix(in srgb, var(--warn-soft) 40%, var(--surface)); }

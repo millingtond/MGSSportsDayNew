@@ -138,7 +138,7 @@
     appearance: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted);
     font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: var(--r-pill); cursor: pointer; white-space: nowrap;
   }
-  .names-toggle.on { background: var(--gold-soft); color: #7a5c00; border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+  .names-toggle.on { background: var(--gold-soft); color: var(--gold-text); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
   .name-in {
     width: 100%; font: inherit; padding: 0.4rem 0.55rem; border: 1px solid var(--border-strong);
     border-radius: var(--r-sm); background: var(--surface); color: var(--text); min-height: 38px;

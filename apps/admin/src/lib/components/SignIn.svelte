@@ -1,6 +1,7 @@
 <script lang="ts">
   import { auth, signIn, createAccount, claimFirstAdmin, doSignOut } from '$lib/auth.svelte';
   import { toast, errMessage } from '$lib/toast.svelte';
+  import Crest from './Crest.svelte';
 
   let email = $state('');
   let password = $state('');
@@ -43,9 +44,10 @@
 <div class="auth-wrap">
   <div class="auth-card card">
     <div class="brand">
-      <div class="mark">🏆</div>
+      <div class="mark"><Crest variant="colour" decorative /></div>
       <div>
-        <h1>MGS Sports Day</h1>
+        <div class="eyebrow">Manchester Grammar School</div>
+        <h1>Sports Day</h1>
         <div class="sub">Results Console</div>
       </div>
     </div>
@@ -99,13 +101,10 @@
   .auth-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 1.2rem; }
   .auth-card { width: min(420px, 100%); padding: 1.8rem; display: flex; flex-direction: column; gap: 1.1rem; }
   .brand { display: flex; align-items: center; gap: 0.8rem; }
-  .brand .mark {
-    width: 48px; height: 48px; border-radius: 14px;
-    background: linear-gradient(150deg, var(--mgs-navy-2), var(--mgs-navy));
-    display: grid; place-items: center; font-size: 1.5rem; box-shadow: var(--shadow-sm);
-  }
-  .brand h1 { font-size: 1.3rem; }
-  .brand .sub { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+  .brand .mark { height: 64px; flex: none; }
+  .brand h1 { font-size: 1.7rem; margin: 0.1rem 0; }
+  .brand .sub { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .auth-card { border-top: 4px solid var(--brand); }
   .lede { color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
   form { display: flex; flex-direction: column; gap: 0.9rem; }
   .actions { display: flex; flex-direction: column; gap: 0.6rem; }

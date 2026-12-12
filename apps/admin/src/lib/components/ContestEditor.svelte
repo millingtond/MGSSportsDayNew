@@ -262,7 +262,7 @@
   .winner-name .rm-row input { width: min(16rem, 100%); }
   .rm-for { display: inline-flex; align-items: center; gap: 0.3rem; }
   .rm-badge { font-size: 0.74rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: var(--r-pill); }
-  .rm-badge.beat { background: var(--gold); color: #3a2c00; }
+  .rm-badge.beat { background: var(--gold); color: var(--on-gold); }
   .rm-badge.equal { background: var(--brand-soft); color: var(--brand-strong); }
   .rm-note { font-size: 0.75rem; margin: 0; }
   .rm-check { font-size: 0.82rem; font-weight: 700; margin: 0; padding: 0.35rem 0.6rem; border-radius: var(--r-sm); }

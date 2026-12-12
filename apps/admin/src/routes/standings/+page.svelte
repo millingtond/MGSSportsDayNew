@@ -131,7 +131,7 @@
   .head-actions { display: flex; align-items: center; gap: 0.6rem; }
   .mode-chip { font-size: 0.82rem; font-weight: 800; padding: 0.3rem 0.7rem; border-radius: var(--r-pill); white-space: nowrap; }
   .mode-chip.suspense { background: var(--warn-soft); color: var(--warn); }
-  .mode-chip.revealed { background: var(--gold-soft); color: #7a5c00; }
+  .mode-chip.revealed { background: var(--gold-soft); color: var(--gold-text); }
 
   .print-title { display: none; }
 
@@ -139,7 +139,7 @@
   .block.school { border-left: 4px solid var(--gold); }
   .b-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
   .b-title { font-weight: 800; font-size: 1.1rem; }
-  .b-title.yr { color: color-mix(in srgb, var(--accent) 80%, var(--text)); }
+  .b-title.yr { color: var(--heading); }
   .b-champ { font-size: 0.9rem; color: var(--text-muted); }
 
   .year-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
@@ -161,7 +161,7 @@
   .ptotal { font-weight: 900; font-size: 1.5rem; }
   .ppts { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
   .p1 .pblock { padding-top: 1rem; background: color-mix(in srgb, var(--gold) 20%, var(--surface-2)); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
-  .p1 .ptotal { color: #7a5c00; }
+  .p1 .ptotal { color: var(--gold-text); }
 
   .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.1rem; }
   .rows li { display: flex; align-items: center; gap: 0.55rem; padding: 0.34rem 0.5rem; border-radius: var(--r-sm); font-size: 0.98rem; }
@@ -175,7 +175,7 @@
   .records .rec-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
   .rec-list li { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-size: 0.95rem; }
   .rec-badge { font-size: 0.74rem; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: var(--r-pill); white-space: nowrap; }
-  .rec-badge.beat { background: var(--gold); color: #3a2c00; }
+  .rec-badge.beat { background: var(--gold); color: var(--on-gold); }
   .rec-badge.equal { background: var(--brand-soft); color: var(--brand-strong); }
   .rec-ev { font-weight: 700; }
   .rec-mark { font-weight: 800; }

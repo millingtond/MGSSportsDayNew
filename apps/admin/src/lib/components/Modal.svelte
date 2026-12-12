@@ -65,7 +65,7 @@
     z-index: 0;
     border: 0;
     cursor: default;
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(0, 24, 51, 0.5);
     backdrop-filter: blur(2px);
   }
   .dialog {

@@ -99,7 +99,7 @@
   .act.correct { background: var(--warn-soft); color: var(--warn); }
   .act.void { background: var(--down-soft); color: var(--down); }
   .act.unvoid { background: var(--brand-soft); color: var(--brand-strong); }
-  .act.record { background: var(--gold-soft); color: #7a5c00; }
+  .act.record { background: var(--gold-soft); color: var(--gold-text); }
   .act.config { background: var(--brand-soft); color: var(--brand-strong); }
   .act.clarify { background: var(--warn-soft); color: var(--warn); }
   .act.delete { background: var(--down-soft); color: var(--down); }

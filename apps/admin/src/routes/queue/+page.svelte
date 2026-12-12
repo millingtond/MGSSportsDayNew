@@ -668,7 +668,7 @@
   .g-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem; }
   .flag { font-size: 0.78rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: var(--r-pill); white-space: nowrap; }
   .flag.clean { background: var(--up-soft); color: var(--up); }
-  .flag.duplicate { background: var(--gold-soft); color: #7a5c00; }
+  .flag.duplicate { background: var(--gold-soft); color: var(--gold-text); }
   .flag.conflict { background: var(--down-soft); color: var(--down); }
   .flag.partial { background: var(--warn-soft); color: var(--warn); }
   .conflict-note { font-size: 0.85rem; color: var(--down); background: var(--down-soft); padding: 0.5rem 0.7rem; border-radius: var(--r-md); }
@@ -698,7 +698,7 @@
   .order .ath { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
   .mark-tag { font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
   .rec-badge { font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: var(--r-pill); white-space: nowrap; }
-  .rec-badge.beat { background: var(--gold); color: #3a2c00; }
+  .rec-badge.beat { background: var(--gold); color: var(--on-gold); }
   .rec-badge.equal { background: var(--brand-soft); color: var(--brand-strong); }
 
   /* per-submission actions: commit (primary) + amend + send-back + delete */
@@ -748,7 +748,7 @@
   .aw-who { font-size: 0.78rem; color: var(--text-muted); }
   .aw-msg { font-size: 0.84rem; color: var(--text); font-style: italic; }
 
-  .help-scrim { position: fixed; inset: 0; border: 0; background: rgba(8, 15, 30, 0.45); z-index: 199; }
+  .help-scrim { position: fixed; inset: 0; border: 0; background: rgba(0, 24, 51, 0.5); z-index: 199; }
   .help-card {
     position: fixed; z-index: 200; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: min(440px, calc(100vw - 2rem)); padding: 1.2rem 1.4rem;

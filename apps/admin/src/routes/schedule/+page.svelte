@@ -299,9 +299,9 @@
   .nn-line { display: flex; align-items: baseline; gap: 0.6rem; }
   .nn-line b { font-size: 1.1rem; }
   .lab { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); min-width: 5.5rem; }
-  .lab.now { color: #16a34a; }
+  .lab.now { color: var(--up-text); }
   .big { font-weight: 800; font-size: 1.05rem; }
-  .big.done { color: #16a34a; }
+  .big.done { color: var(--up-text); }
   .fields { display: flex; flex-wrap: wrap; gap: 0.3rem; }
   .fchip { font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--border); }
 
@@ -324,29 +324,29 @@
 
   /* Finish line */
   .finalise { display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
-  .finalise.closed { border-color: color-mix(in srgb, #16a34a 45%, var(--border)); }
+  .finalise.closed { border-color: color-mix(in srgb, var(--up) 45%, var(--border)); }
   .fl-stat { margin: 0; font-weight: 600; }
-  .warn { color: #b45309; }
+  .warn { color: var(--warn); }
   .hint { margin: 0; font-size: 0.82rem; color: var(--text-muted); max-width: 60ch; }
 
   /* Overdue */
-  .overdue-card.has { border-color: color-mix(in srgb, #ef4444 45%, var(--border)); }
+  .overdue-card.has { border-color: color-mix(in srgb, var(--down) 45%, var(--border)); }
   .count { font-size: 0.85rem; font-weight: 900; background: var(--surface-2); color: var(--text-muted); border-radius: var(--r-pill); padding: 0.05rem 0.55rem; }
-  .overdue-card.has .count { background: #ef4444; color: #fff; }
-  .ok { color: #16a34a; }
+  .overdue-card.has .count { background: var(--down); color: #fff; }
+  .ok { color: var(--up-text); }
   .od-list { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.5rem; }
   .od-row {
     display: grid; grid-template-columns: 3.6rem 1fr auto auto; align-items: center; gap: 0.7rem;
     padding: 0.5rem 0.7rem; border-radius: var(--r-md); text-decoration: none; color: var(--text);
-    background: color-mix(in srgb, #ef4444 7%, var(--surface-2)); border: 1px solid color-mix(in srgb, #ef4444 22%, var(--border));
+    background: color-mix(in srgb, var(--down) 7%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--down) 22%, var(--border));
   }
-  .od-row:hover { background: color-mix(in srgb, #ef4444 13%, var(--surface-2)); }
+  .od-row:hover { background: color-mix(in srgb, var(--down) 13%, var(--surface-2)); }
   .od-time { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-muted); }
   .od-lab { font-weight: 700; min-width: 0; }
   .od-area { color: var(--text-muted); font-weight: 600; }
-  .od-late { font-weight: 800; color: #b91c1c; font-size: 0.85rem; white-space: nowrap; }
+  .od-late { font-weight: 800; color: var(--danger); font-size: 0.85rem; white-space: nowrap; }
   .od-act { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
-  .od-act.inq { color: #2563eb; }
+  .od-act.inq { color: var(--brand); }
 
   /* Timeline */
   .timeline { display: flex; flex-direction: column; }
@@ -363,8 +363,8 @@
   .sitem.k-info { font-style: italic; color: var(--text-muted); }
   .sitem.st-done { opacity: 0.65; }
   .ck { font-weight: 900; }
-  .ck.done { color: #16a34a; }
-  .ck.pt { color: #d97706; }
+  .ck.done { color: var(--up-text); }
+  .ck.pt { color: var(--warn); }
   .area { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
 
   @media (max-width: 640px) {

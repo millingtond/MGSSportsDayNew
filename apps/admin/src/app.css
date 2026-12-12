@@ -1,4 +1,5 @@
-/* Admin / results-tent console shell (light, professional). Component styles are scoped. */
+/* Admin / results-tent console shell: Paper ground, white sidebar with the colour crest,
+   navy for "live". Component styles are scoped. */
 
 .app {
   --topbar-h: 53px;
@@ -28,23 +29,15 @@
   gap: 0.65rem;
   padding: 0.4rem 0.5rem 0.9rem;
 }
-.sidebar .brand .mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(150deg, var(--mgs-navy-2), var(--mgs-navy));
-  display: grid;
-  place-items: center;
-  font-size: 1.25rem;
-  box-shadow: var(--shadow-sm);
-}
-.sidebar .brand h1 { font-size: 1.05rem; line-height: 1.05; }
+.sidebar .brand .mark { height: 46px; flex: none; }
+.sidebar .brand h1 { font-size: 1.3rem; line-height: 1.05; }
 .sidebar .brand .sub {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-muted);
+  margin-top: 0.15rem;
 }
 
 .nav-link {
@@ -62,8 +55,9 @@
   position: relative;
 }
 .nav-link:hover { background: var(--surface-2); color: var(--text); }
-.nav-link.active { background: var(--brand-soft); color: var(--brand-strong); border-color: color-mix(in srgb, var(--brand) 24%, transparent); }
-.nav-link .ico { font-size: 1.15rem; width: 1.4rem; text-align: center; }
+.nav-link.active { background: var(--brand-soft); color: var(--brand); box-shadow: inset 3px 0 0 var(--brand); }
+.nav-link .ico { width: 1.4rem; display: grid; place-items: center; color: var(--text-faint); }
+.nav-link:hover .ico, .nav-link.active .ico { color: inherit; }
 .nav-link .pill-count {
   margin-left: auto;
   font-size: 0.72rem;
@@ -102,12 +96,8 @@
   top: 0;
   z-index: 40;
 }
-.topbar-mobile .mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(150deg, var(--mgs-navy-2), var(--mgs-navy));
-  display: grid; place-items: center; font-size: 1.05rem;
-}
-.topbar-mobile h1 { font-size: 0.98rem; }
+.topbar-mobile .mark { height: 36px; flex: none; }
+.topbar-mobile h1 { font-size: 1.1rem; }
 .topbar-mobile .menu-btn {
   margin-left: auto;
 }
@@ -155,12 +145,17 @@
   font-size: 0.84rem;
   font-weight: 700;
 }
-.status-strip.mode-live { --strip-accent: var(--up); }
+/* Live = MGS navy with a lime signal; Suspense (amber) and Revealed (gold) stay unmistakable. */
+.status-strip.mode-live { --strip-accent: var(--mgs-lime); background: var(--mgs-navy); border-color: var(--mgs-navy); color: #fff; }
+.status-strip.mode-live .ss-mode { color: #fff; }
+.status-strip.mode-live .ss-conn { color: #c9d4df; }
+.status-strip.mode-live .ss-conn.on { color: var(--mgs-lime); }
+.status-strip.mode-live .ss-conn.off { color: #ffc56b; }
 .status-strip.mode-suspense { --strip-accent: var(--warn); background: var(--warn-soft); }
 .status-strip.mode-revealed { --strip-accent: var(--gold); background: var(--gold-soft); }
 .status-strip .ss-mode { color: var(--text); }
 .status-strip.mode-suspense .ss-mode { color: var(--warn); }
-.status-strip.mode-revealed .ss-mode { color: #7a5c00; }
+.status-strip.mode-revealed .ss-mode { color: var(--gold-text); }
 .status-strip .ss-item {
   color: var(--warn);
   background: var(--warn-soft);
@@ -197,7 +192,7 @@
 
 .stat-card { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .stat-card .k { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-.stat-card .v { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 850; line-height: 1; }
+.stat-card .v { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; line-height: 1; color: var(--heading); font-variant-numeric: tabular-nums; }
 .stat-card .sub { font-size: 0.82rem; color: var(--text-muted); }
 
 .section-card { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.9rem; }
@@ -207,7 +202,7 @@
 }
 
 .progress-track { height: 10px; border-radius: 99px; background: var(--surface-3); overflow: hidden; border: 1px solid var(--border); }
-.progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand), #38bdf8); transition: width var(--dur-slow) var(--ease-out); }
+.progress-fill { height: 100%; border-radius: 99px; background: var(--brand); transition: width var(--dur-slow) var(--ease-out); }
 
 .empty-state { text-align: center; color: var(--text-muted); padding: 2.5rem 1rem; }
 .loading-state { display: flex; align-items: center; justify-content: center; gap: 0.6rem; color: var(--text-muted); padding: 2.5rem 1rem; }
@@ -226,7 +221,7 @@ input[type='text'], input[type='email'], input[type='password'], input[type='num
   width: 100%;
   min-height: 44px;
 }
-input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; box-shadow: var(--shadow-glow); border-color: var(--brand); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--brand); }
 /* On touch devices, never let a shrunk control drop below 16px or iOS will auto-zoom on focus.
    1em (not 1rem) preserves any intentionally-larger sizing. */
 @media (pointer: coarse) {
@@ -236,7 +231,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
 
 table.data { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-table.data th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+table.data th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border-strong); background: var(--surface-2); }
 table.data td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
 table.data tr:last-child td { border-bottom: 0; }
 

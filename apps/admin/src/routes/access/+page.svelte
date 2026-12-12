@@ -310,7 +310,7 @@
     display: inline-flex; align-items: center; touch-action: manipulation;
   }
   .scope-chip.on { background: var(--brand-soft); color: var(--brand-strong); border-color: color-mix(in srgb, var(--brand) 40%, transparent); }
-  .global-note { background: var(--warn-soft); color: #7a4d05; border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: var(--r-md); padding: 0.6rem 0.85rem; font-size: 0.88rem; line-height: 1.4; }
+  .global-note { background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: var(--r-md); padding: 0.6rem 0.85rem; font-size: 0.88rem; line-height: 1.4; }
   .table-scroll { overflow-x: auto; }
   .scope-cell { display: flex; flex-wrap: wrap; gap: 0.25rem; max-width: 18rem; }
   .tag.on { background: var(--up-soft); color: var(--up); }

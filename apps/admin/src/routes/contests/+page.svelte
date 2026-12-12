@@ -142,7 +142,7 @@
   .yr-badge {
     font-weight: 800; font-size: 0.95rem; padding: 0.3rem 0.75rem; border-radius: var(--r-pill);
     background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: color-mix(in srgb, var(--accent) 75%, black);
+    color: var(--heading);
     border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
   }
   .prog { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }

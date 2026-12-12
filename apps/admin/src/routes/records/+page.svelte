@@ -159,7 +159,7 @@
   .yr-badge {
     font-weight: 800; font-size: 0.95rem; padding: 0.3rem 0.75rem; border-radius: var(--r-pill);
     background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: color-mix(in srgb, var(--accent) 75%, black);
+    color: var(--heading);
     border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
   }
   .rec-list { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -178,7 +178,7 @@
   .rec-inputs input, .rec-inputs select { padding: 0.45rem 0.55rem; }
   .rec-result { min-width: 5.5rem; }
   .badge { font-size: 0.74rem; font-weight: 800; padding: 0.25rem 0.55rem; border-radius: var(--r-pill); white-space: nowrap; }
-  .badge.beat { background: var(--gold); color: #3a2c00; }
+  .badge.beat { background: var(--gold); color: var(--on-gold); }
   .badge.equal { background: var(--brand-soft); color: var(--brand-strong); }
   .badge.none { background: var(--surface-3); color: var(--text-muted); }
   @media (max-width: 620px) {

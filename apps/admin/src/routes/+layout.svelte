@@ -12,6 +12,7 @@
   import Toasts from '$lib/components/Toasts.svelte';
   import ConfirmHost from '$lib/components/ConfirmHost.svelte';
   import Crest from '$lib/components/Crest.svelte';
+  import NavIcon, { type IconName } from '$lib/components/NavIcon.svelte';
   import { isDryRun, getSeasonId } from '@mgs/firebase';
 
   let { children } = $props();
@@ -49,22 +50,22 @@
   interface NavItem {
     href: string;
     label: string;
-    ico: string;
+    ico: IconName;
     badge?: () => number;
   }
   const nav: NavItem[] = [
-    { href: '/', label: 'Dashboard', ico: '📊' },
-    { href: '/standings', label: 'Champions Sheet', ico: '🏆' },
-    { href: '/queue', label: 'Review Queue', ico: '📥', badge: () => pendingCount },
-    { href: '/schedule', label: 'Schedule', ico: '🗓️' },
-    { href: '/map', label: 'Venue map', ico: '🗺️' },
-    { href: '/contests', label: 'Contests', ico: '🏁' },
-    { href: '/records', label: 'Records', ico: '🥇' },
-    { href: '/config', label: 'Config', ico: '⚙️' },
-    { href: '/access', label: 'Access codes', ico: '🔑' },
-    { href: '/prefects', label: 'Prefects', ico: '🙋' },
-    { href: '/admins', label: 'Admins', ico: '👥' },
-    { href: '/audit', label: 'Audit log', ico: '📜' },
+    { href: '/', label: 'Dashboard', ico: 'dashboard' },
+    { href: '/standings', label: 'Champions Sheet', ico: 'trophy' },
+    { href: '/queue', label: 'Review Queue', ico: 'inbox', badge: () => pendingCount },
+    { href: '/schedule', label: 'Schedule', ico: 'calendar' },
+    { href: '/map', label: 'Venue map', ico: 'map' },
+    { href: '/contests', label: 'Contests', ico: 'flag' },
+    { href: '/records', label: 'Records', ico: 'award' },
+    { href: '/config', label: 'Config', ico: 'sliders' },
+    { href: '/access', label: 'Access codes', ico: 'key' },
+    { href: '/prefects', label: 'Prefects', ico: 'user-check' },
+    { href: '/admins', label: 'Admins', ico: 'users' },
+    { href: '/audit', label: 'Audit log', ico: 'file' },
   ];
 
   function isActive(href: string): boolean {
@@ -83,15 +84,15 @@
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
-        <div class="mark"><Crest /></div>
+        <div class="mark"><Crest variant="colour" decorative /></div>
         <div>
           <h1>Sports Day</h1>
-          <div class="sub">Results Console</div>
+          <div class="sub">Results console</div>
         </div>
       </div>
       {#each nav as item}
         <a class="nav-link" class:active={isActive(item.href)} href={item.href}>
-          <span class="ico">{item.ico}</span>
+          <span class="ico"><NavIcon name={item.ico} /></span>
           <span>{item.label}</span>
           {#if item.badge && item.badge() > 0}
             <span class="pill-count">{item.badge()}</span>
@@ -106,7 +107,7 @@
     </aside>
 
     <header class="topbar-mobile">
-      <div class="mark"><Crest /></div>
+      <div class="mark"><Crest variant="colour" decorative /></div>
       <h1>Results Console</h1>
       <button class="btn menu-btn" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen}>
         {menuOpen ? '✕' : '☰'} Menu
@@ -115,7 +116,7 @@
     <nav class="mobile-drawer" class:open={menuOpen}>
       {#each nav as item}
         <a class="nav-link" class:active={isActive(item.href)} href={item.href} onclick={() => (menuOpen = false)}>
-          <span class="ico">{item.ico}</span>
+          <span class="ico"><NavIcon name={item.ico} /></span>
           <span>{item.label}</span>
           {#if item.badge && item.badge() > 0}
             <span class="pill-count">{item.badge()}</span>

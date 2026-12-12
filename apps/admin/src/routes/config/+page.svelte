@@ -294,7 +294,7 @@
   .yr-badge {
     font-weight: 800; font-size: 0.85rem; padding: 0.25rem 0.65rem; border-radius: var(--r-pill);
     background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: color-mix(in srgb, var(--accent) 75%, black);
+    color: var(--heading);
     border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
   }
   .form-rows { display: flex; flex-direction: column; gap: 0.4rem; }
