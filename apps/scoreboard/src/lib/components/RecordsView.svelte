@@ -25,7 +25,7 @@
 </script>
 
 {#if anyRecords}
-  <div class="rec-head-note">🏆 School records — beat one today and it lights up the board.</div>
+  <div class="rec-head-note">🏆 School records — beat one today and it lights up the board. <a class="hof-link" href="/history">Hall of Fame →</a></div>
   <div class="rec-grid">
     {#each YEAR_ORDER as year (year)}
       {@const recs = recordsForYear(year)}
@@ -68,6 +68,7 @@
 {/if}
 
 <style>
+  .hof-link { color: var(--heading); text-decoration: underline; white-space: nowrap; }
   .rec-head-note { font-size: 0.95rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.8rem; }
   .rec-grid { display: grid; gap: clamp(0.75rem, 1.5vw, 1.2rem); grid-template-columns: 1fr; }
   @media (min-width: 720px) { .rec-grid { grid-template-columns: 1fr 1fr; } }
