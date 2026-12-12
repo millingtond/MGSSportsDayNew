@@ -20,16 +20,61 @@ export function rankDelta(current: number, previous: number | null | undefined):
   return 'same';
 }
 
-/** Black or white text for legibility on a coloured chip. */
-export function contrastText(hex: string): string {
-  const h = hex.replace('#', '');
+/** MGS ink — the dark text colour used on light chips (mgs.org --link-colour). */
+export const INK = '#101c39';
+
+/** WCAG relative luminance of a #rgb / #rrggbb colour (NaN for anything else). */
+export function luminance(hex: string): number {
+  const h = hex.trim().replace('#', '');
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
-  // relative luminance
-  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  return lum > 0.6 ? '#0f172a' : '#ffffff';
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return NaN;
+  const ch = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = ch.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two colours (1–21). */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** White or ink text for a coloured chip — whichever has the higher WCAG contrast.
+ *  Non-hex input (e.g. a CSS variable) gets white. */
+export function contrastText(hex: string): string {
+  if (Number.isNaN(luminance(hex))) return '#ffffff';
+  return contrastRatio(hex, '#ffffff') >= contrastRatio(hex, INK) ? '#ffffff' : INK;
+}
+
+/** Year-group colours: the 2025 record-sheet hues, deepened so each passes AA.
+ *  On dark grounds they're used as fills (bars, rules, chips), never as text. */
+export const YEAR_COLOURS: Record<string, string> = {
+  Y7: '#b8336a', // pink
+  Y8: '#3f7d3a', // green
+  Y9: '#c9971c', // gold — takes ink text
+  Y10: '#1e7a78', // teal
+};
+
+/** Default form-chip colours (each ≥4.99:1 with white text). */
+export const FORM_PALETTE = ['#1f5fad', '#3f7d3a', '#b3261e', '#9a5800', '#6a4ba8', '#0e6e86', '#b8336a', '#55701a'];
+
+/** The pre-2027 defaults, in the same order. Seasons seeded before the overhaul store
+ *  these in Firestore; formColour() shows them as the matching brand shade instead,
+ *  so live data looks right without a data migration. Custom colours pass through. */
+const LEGACY_FORM_PALETTE = ['#2563eb', '#16a34a', '#dc2626', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+
+/** The colour to display for a stored form colour. */
+export function formColour(stored: string | null | undefined): string {
+  if (!stored) return '#5b6770';
+  const i = LEGACY_FORM_PALETTE.indexOf(stored.trim().toLowerCase());
+  return i >= 0 ? FORM_PALETTE[i]! : stored;
+}
+
+/** Inline style for a form chip: brand-mapped background plus AA text colour. */
+export function chipStyle(stored: string | null | undefined): string {
+  const bg = formColour(stored);
+  return `background:${bg};color:${contrastText(bg)}`;
 }
 
 export function plural(n: number, one: string, many = one + 's'): string {

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { browser } from '$app/environment';
   import { flip } from 'svelte/animate';
-  import { sortByPos, rankDelta, timeAgo, contrastText, formatMark } from '@mgs/ui';
+  import { sortByPos, rankDelta, timeAgo, chipStyle, formColour, formatMark } from '@mgs/ui';
   import { isDryRun, getSeasonId } from '@mgs/firebase';
   import type { FormStanding } from '@mgs/config-types';
   import { season, startSeason, allForms, formsForYear, contestWinner, YEAR_ORDER, YEAR_META } from '$lib/season.svelte';
@@ -315,7 +315,7 @@
         kind: 'lead',
         main: '🚀 NEW LEADERS',
         sub: `${f?.label ?? ''} take the lead`,
-        accent: f?.colour ?? 'var(--brand)',
+        accent: f ? formColour(f.colour) : 'var(--brand)',
         chip: f ? { label: f.code, colour: f.colour } : undefined,
       });
       jumpToYear(f?.year ?? '');
@@ -332,7 +332,7 @@
         kind: 'result',
         main: '📣 Result in',
         sub: w ? `${w.label} win ${top.label}` : top.label,
-        accent: w?.colour ?? 'var(--brand)',
+        accent: w ? formColour(w.colour) : 'var(--brand)',
         chip: w ? { label: w.code, colour: w.colour } : undefined,
       });
       jumpToYear(top.contestId.split('__')[0] ?? '');
@@ -366,7 +366,7 @@
         >
           <div class="flash-body">
             {#if flash.chip}
-              <span class="flash-chip" style="background:{flash.chip.colour}; color:{contrastText(flash.chip.colour)}">{flash.chip.label}</span>
+              <span class="flash-chip" style={chipStyle(flash.chip.colour)}>{flash.chip.label}</span>
             {/if}
             <div class="flash-text">
               <div class="flash-main">{flash.main}</div>

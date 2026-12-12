@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { contrastText } from '@mgs/ui';
+  import { chipStyle } from '@mgs/ui';
   import type { Form, Placement } from '@mgs/config-types';
 
   let {
@@ -77,7 +77,7 @@
           <li class:with-name={showNames}>
             <div class="row1">
               <span class="pos num">{i + 1}</span>
-              <span class="chip" style={f ? `background:${f.colour}; color:${contrastText(f.colour)}` : ''}>
+              <span class="chip" style={f ? chipStyle(f.colour) : ''}>
                 {f?.label ?? formId}
               </span>
               <span class="grow"></span>
@@ -110,7 +110,7 @@
         {#each remaining as f (f.id)}
           <button
             class="chip pick"
-            style="background:{f.colour}; color:{contrastText(f.colour)}"
+            style={chipStyle(f.colour)}
             onclick={() => add(f.id)}
           >
             + {f.label}

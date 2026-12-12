@@ -1,5 +1,8 @@
 /* Prefect entry — mobile-first, big touch targets, glove- and sunlight-friendly. */
 
+/* The entry app ships DM Sans only (no Playfair) to stay light on prefects' phones. */
+:root { --font-display: var(--font-sans); }
+
 .app {
   min-height: 100dvh;
   max-width: 580px;

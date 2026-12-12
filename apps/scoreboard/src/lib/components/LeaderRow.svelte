@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { FormStanding } from '@mgs/config-types';
-  import { contrastText, type Delta } from '@mgs/ui';
+  import { chipStyle, type Delta } from '@mgs/ui';
   import AnimatedNumber from './AnimatedNumber.svelte';
 
   let {
@@ -52,7 +52,7 @@
   <div class="place num">
     {#if place <= 3}<span class="medal m{place}">{place}</span>{:else}{place}{/if}
   </div>
-  <div class="chip form-chip" style="background:{form.colour}; color:{contrastText(form.colour)}">{form.code}</div>
+  <div class="chip form-chip" style={chipStyle(form.colour)}>{form.code}</div>
   <div class="who">
     <span class="label">{form.label}</span>
     <span class="sub">

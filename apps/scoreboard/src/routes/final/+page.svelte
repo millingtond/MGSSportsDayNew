@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { sortByPos, contrastText } from '@mgs/ui';
+  import { sortByPos, chipStyle } from '@mgs/ui';
   import { season, startSeason, allForms, formsForYear, YEAR_ORDER, YEAR_META } from '$lib/season.svelte';
   import Crest from '$lib/components/Crest.svelte';
   import SuspenseScreen from '$lib/components/SuspenseScreen.svelte';
@@ -45,7 +45,7 @@
               {#each podium as f, i (f.formId)}
                 <li>
                   <span class="m m{i + 1}">{i + 1}</span>
-                  <span class="chip" style="background:{f.colour}; color:{contrastText(f.colour)}">{f.label}</span>
+                  <span class="chip" style={chipStyle(f.colour)}>{f.label}</span>
                   <span class="pts">{f.total}<small>pts</small></span>
                 </li>
               {/each}
@@ -61,7 +61,7 @@
           {#each overall as f, i (f.formId)}
             <li>
               <span class="m m{i + 1}">{i + 1}</span>
-              <span class="chip" style="background:{f.colour}; color:{contrastText(f.colour)}">{f.label}</span>
+              <span class="chip" style={chipStyle(f.colour)}>{f.label}</span>
               <span class="pts">{f.total}<small>pts</small></span>
             </li>
           {/each}

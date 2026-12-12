@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { FormStanding } from '@mgs/config-types';
-  import { contrastText } from '@mgs/ui';
+  import { chipStyle } from '@mgs/ui';
   import AnimatedNumber from './AnimatedNumber.svelte';
 
   // forms must be the top-3, already sorted (index 0 = champion).
@@ -29,7 +29,7 @@
   {#each slots as s (s.form.formId)}
     <div class="slot p{s.place}" class:champ={s.place === 1}>
       <div class="medal m{s.place}">{s.place}</div>
-      <div class="chip" style="background:{s.form.colour}; color:{contrastText(s.form.colour)}">{s.form.code}</div>
+      <div class="chip" style={chipStyle(s.form.colour)}>{s.form.code}</div>
       <div class="name">{s.form.label}</div>
       {#if tally(s.form)}<div class="tally">{tally(s.form)}</div>{/if}
       <div class="block">

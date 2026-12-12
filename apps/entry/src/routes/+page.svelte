@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { contrastText, ordinal, formatClock, parseMark, validateMarkInput, markPlaceholder, markFormatHint, markInputMode, looksLikeMinutes } from '@mgs/ui';
+  import { chipStyle, ordinal, formatClock, parseMark, validateMarkInput, markPlaceholder, markFormatHint, markInputMode, looksLikeMinutes } from '@mgs/ui';
   import { isDryRun, getSeasonId } from '@mgs/firebase';
   import type { Placement } from '@mgs/config-types';
   import {
@@ -505,7 +505,7 @@
             {:else}
               <button
                 class="formbtn"
-                style="background:{f.colour}; color:{contrastText(f.colour)}"
+                style={chipStyle(f.colour)}
                 onclick={() => addForm(f.id)}
               >{f.label}</button>
             {/if}
@@ -517,7 +517,7 @@
             {#each wiz.placements as p, i (p.formId)}
               <div class="placed-row" class:flash={justPlaced === p.formId}>
                 <span class="pos">{ordinal(p.position)}</span>
-                <span class="pchip" style="background:{colour(p.formId)}; color:{contrastText(colour(p.formId))}">{label(p.formId)}</span>
+                <span class="pchip" style={chipStyle(colour(p.formId))}>{label(p.formId)}</span>
                 <button class="remove" aria-label="Remove {label(p.formId)}" onclick={() => removeAt(i)}>✕</button>
               </div>
             {/each}
@@ -542,7 +542,7 @@
           {#each wiz.placements as p}
             <div class="placed-row" style="grid-template-columns: 3.4rem 1fr;">
               <span class="pos">{ordinal(p.position)}</span>
-              <span><span class="pchip" style="background:{colour(p.formId)}; color:{contrastText(colour(p.formId))}">{label(p.formId)}</span></span>
+              <span><span class="pchip" style={chipStyle(colour(p.formId))}>{label(p.formId)}</span></span>
             </div>
           {/each}
         </div>
@@ -557,7 +557,7 @@
             <div class="leftovers">
               {#each pool as f (f.id)}
                 <button type="button" class="leftover" class:acked={absentSet.has(f.id)} onclick={() => toggleAbsent(f.id)}>
-                  <span class="lo-chip" style="background:{colour(f.id)}; color:{contrastText(colour(f.id))}">{f.label}</span>
+                  <span class="lo-chip" style={chipStyle(colour(f.id))}>{f.label}</span>
                   <span class="lo-state">{absentSet.has(f.id) ? "✓ didn't run" : "didn't run?"}</span>
                 </button>
               {/each}
@@ -620,7 +620,7 @@
             {#each wiz.placements as p (p.formId)}
               <div class="placed-row" style="grid-template-columns: 3.4rem 1fr;">
                 <span class="pos">{ordinal(p.position)}</span>
-                <span><span class="pchip" style="background:{colour(p.formId)}; color:{contrastText(colour(p.formId))}">{label(p.formId)}</span></span>
+                <span><span class="pchip" style={chipStyle(colour(p.formId))}>{label(p.formId)}</span></span>
               </div>
             {/each}
           </div>

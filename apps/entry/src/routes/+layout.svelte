@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import '@fontsource-variable/inter';
+  import '@fontsource-variable/dm-sans/wght.css';
   import '@mgs/ui/tokens.css';
   import '../app.css';
   import { appUpdate } from '$lib/updates.svelte';

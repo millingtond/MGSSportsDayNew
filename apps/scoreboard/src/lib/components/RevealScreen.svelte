@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Standings } from '@mgs/config-types';
-  import { sortByPos, contrastText } from '@mgs/ui';
+  import { sortByPos, chipStyle } from '@mgs/ui';
   import { YEAR_ORDER, YEAR_META } from '../season.svelte';
   import Confetti from './Confetti.svelte';
 
@@ -48,7 +48,7 @@
   {#if isFull && champion}
     <div class="champ">
       <div class="trophy">🏆</div>
-      <div class="champ-chip" style="background:{champion.colour}; color:{contrastText(champion.colour)}">
+      <div class="champ-chip" style={chipStyle(champion.colour)}>
         {champion.code}
       </div>
       <h1>{champion.label}</h1>

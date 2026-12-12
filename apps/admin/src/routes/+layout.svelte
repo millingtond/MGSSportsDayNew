@@ -1,5 +1,6 @@
 <script lang="ts">
-  import '@fontsource-variable/inter';
+  import '@fontsource-variable/dm-sans/wght.css';
+  import '@fontsource-variable/playfair-display/wght.css';
   import '@mgs/ui/tokens.css';
   import '../app.css';
   import { onMount } from 'svelte';

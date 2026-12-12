@@ -16,12 +16,13 @@ import { makeDefaultScoring } from '@mgs/scoring';
 export const SEASON_ID = '2026';
 
 // ---- year groups -------------------------------------------------------------
-// Accent colours loosely echo the 2025 record-sheet tab colours.
+// Accent colours echo the 2025 record-sheet tab colours, deepened to pass WCAG AA.
+// Keep in step with YEAR_COLOURS in packages/ui/src/index.ts.
 export const YEAR_GROUPS: YearGroup[] = [
-  { id: 'Y7', label: 'Year 7', order: 1, colour: '#db2777' }, // pink
-  { id: 'Y8', label: 'Year 8', order: 2, colour: '#16a34a' }, // green
-  { id: 'Y9', label: 'Year 9', order: 3, colour: '#ca8a04' }, // gold
-  { id: 'Y10', label: 'Year 10', order: 4, colour: '#0d9488' }, // teal
+  { id: 'Y7', label: 'Year 7', order: 1, colour: '#b8336a' }, // pink
+  { id: 'Y8', label: 'Year 8', order: 2, colour: '#3f7d3a' }, // green
+  { id: 'Y9', label: 'Year 9', order: 3, colour: '#c9971c' }, // gold
+  { id: 'Y10', label: 'Year 10', order: 4, colour: '#1e7a78' }, // teal
 ];
 
 // ---- forms (32) --------------------------------------------------------------
@@ -35,7 +36,8 @@ const FORM_CODES: Record<string, string[]> = {
 };
 
 // 8 distinct chip colours, reused per year (the label disambiguates in whole-school view).
-const FORM_PALETTE = ['#2563eb', '#16a34a', '#dc2626', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+// Each passes AA with white text. Keep in step with FORM_PALETTE in packages/ui/src/index.ts.
+const FORM_PALETTE = ['#1f5fad', '#3f7d3a', '#b3261e', '#9a5800', '#6a4ba8', '#0e6e86', '#b8336a', '#55701a'];
 
 export function formId(year: string, code: string): string {
   return `${year}-${code.replace(/[^A-Za-z0-9]/g, '')}`;

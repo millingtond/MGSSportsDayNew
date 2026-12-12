@@ -1,6 +1,6 @@
 <script lang="ts">
   import { data } from '$lib/data.svelte';
-  import { sortByPos, contrastText, formatMark } from '@mgs/ui';
+  import { sortByPos, chipStyle, formatMark } from '@mgs/ui';
   import { YEAR_ORDER, YEAR_META, yearLabel } from '$lib/helpers';
   import { getSeasonId } from '@mgs/firebase';
   import type { FormStanding } from '@mgs/config-types';
@@ -38,7 +38,7 @@
     {#each podium(list) as s (s.form.formId)}
       <div class="pslot p{s.place}">
         <div class="pmedal">{medal[s.place - 1]}</div>
-        <div class="pchip" style="background:{s.form.colour}; color:{contrastText(s.form.colour)}">{s.form.label}</div>
+        <div class="pchip" style={chipStyle(s.form.colour)}>{s.form.label}</div>
         <div class="pblock">
           <span class="ptotal num">{s.form.total}</span>
           <span class="ppts">pts</span>
@@ -53,7 +53,7 @@
     {#each list as f (f.formId)}
       <li class:top={f[posField] <= 3}>
         <span class="pos">{f[posField] <= 3 ? medal[f[posField] - 1] : f[posField]}</span>
-        <span class="chip" style="background:{f.colour}; color:{contrastText(f.colour)}">{f.label}</span>
+        <span class="chip" style={chipStyle(f.colour)}>{f.label}</span>
         <span class="grow"></span>
         {#if f.counts.firsts}<span class="firsts">{f.counts.firsts}🥇</span>{/if}
         <span class="total num">{f.total}</span>

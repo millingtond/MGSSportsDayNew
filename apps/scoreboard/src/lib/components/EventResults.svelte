@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Standings, EventDef } from '@mgs/config-types';
-  import { contrastText, initials, formatMark } from '@mgs/ui';
+  import { chipStyle, initials, formatMark } from '@mgs/ui';
   import { YEAR_ORDER, YEAR_META, contestResults, scoreboardContestId, contestWinnerName, eventMark } from '../season.svelte';
 
   let { standings, event }: { standings: Standings; event: EventDef } = $props();
@@ -45,7 +45,7 @@
                         <span class="pos">
                           {#if r.position <= 3}<span class="medal m{r.position}">{r.position}</span>{:else}{r.position}{/if}
                         </span>
-                        <span class="chip" style="background:{r.form.colour}; color:{contrastText(r.form.colour)}">{r.form.label}</span>
+                        <span class="chip" style={chipStyle(r.form.colour)}>{r.form.label}</span>
                         {#if r.position === 1 && wn && wn.formId === r.form.formId}<span class="ath" title={wn.name}>{initials(wn.name)}</span>{/if}
                         <span class="grow"></span>
                         <span class="pts num">{r.points}</span>

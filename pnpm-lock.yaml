@@ -14,6 +14,12 @@ importers:
 
   apps/admin:
     dependencies:
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/playfair-display':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mgs/config-types':
         specifier: workspace:*
         version: link:../../packages/config-types
@@ -30,9 +36,6 @@ importers:
         specifier: ^1.5.4
         version: 1.5.4
     devDependencies:
-      '@fontsource-variable/inter':
-        specifier: ^5.1.0
-        version: 5.2.8
       '@sveltejs/adapter-static':
         specifier: ^3.0.6
         version: 3.0.10(@sveltejs/kit@2.67.0(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@4.0.4(svelte@5.56.4)(vite@5.4.21(@types/node@26.0.0)))(svelte@5.56.4)(typescript@5.9.3)(vite@5.4.21(@types/node@26.0.0)))
@@ -63,6 +66,9 @@ importers:
 
   apps/entry:
     dependencies:
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mgs/config-types':
         specifier: workspace:*
         version: link:../../packages/config-types
@@ -76,9 +82,6 @@ importers:
         specifier: ^11.1.0
         version: 11.10.0
     devDependencies:
-      '@fontsource-variable/inter':
-        specifier: ^5.1.0
-        version: 5.2.8
       '@sveltejs/adapter-static':
         specifier: ^3.0.6
         version: 3.0.10(@sveltejs/kit@2.67.0(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@4.0.4(svelte@5.56.4)(vite@5.4.21(@types/node@26.0.0)))(svelte@5.56.4)(typescript@5.9.3)(vite@5.4.21(@types/node@26.0.0)))
@@ -106,6 +109,12 @@ importers:
 
   apps/scoreboard:
     dependencies:
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/playfair-display':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mgs/config-types':
         specifier: workspace:*
         version: link:../../packages/config-types
@@ -119,9 +128,6 @@ importers:
         specifier: ^11.1.0
         version: 11.10.0
     devDependencies:
-      '@fontsource-variable/inter':
-        specifier: ^5.1.0
-        version: 5.2.8
       '@sveltejs/adapter-static':
         specifier: ^3.0.6
         version: 3.0.10(@sveltejs/kit@2.67.0(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@4.0.4(svelte@5.56.4)(vite@5.4.21(@types/node@26.0.0)))(svelte@5.56.4)(typescript@5.9.3)(vite@5.4.21(@types/node@26.0.0)))
@@ -210,6 +216,9 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@26.0.0)
 
   tools/rules-tests:
     devDependencies:
@@ -804,8 +813,11 @@ packages:
   '@firebase/webchannel-wrapper@1.0.3':
     resolution: {integrity: sha512-2xCRM9q9FlzGZCdgDMJwc0gyUkWFtkosy7Xxr6sFgQwn+wMNIWd7xIvYNauU1r64B5L5rsGKy/n9TKJ0aAFeqQ==}
 
-  '@fontsource-variable/inter@5.2.8':
-    resolution: {integrity: sha512-kOfP2D+ykbcX/P3IFnokOhVRNoTozo5/JxhAIVYLpea/UBmCQ/YWPBfWIDuBImXX/15KH+eKh4xpEUyS2sQQGQ==}
+  '@fontsource-variable/dm-sans@5.3.1':
+    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
+
+  '@fontsource-variable/playfair-display@5.3.1':
+    resolution: {integrity: sha512-mdMgIReoDsChVlJ+HMEVLtSV0TdeMA0mCQxmMuBZhPQvJ2Cz92swOUx7L+f7tgZBj+iJF51auwTsAoItvL+ehw==}
 
   '@google-cloud/firestore@7.11.6':
     resolution: {integrity: sha512-EW/O8ktzwLfyWBOsNuhRoMi8lrC3clHM5LVFhGvO1HCsLozCOOXRAlHrYBoE6HL42Sc8yYMuCb2XqcnJ4OOEpw==}
@@ -2842,7 +2854,9 @@ snapshots:
 
   '@firebase/webchannel-wrapper@1.0.3': {}
 
-  '@fontsource-variable/inter@5.2.8': {}
+  '@fontsource-variable/dm-sans@5.3.1': {}
+
+  '@fontsource-variable/playfair-display@5.3.1': {}
 
   '@google-cloud/firestore@7.11.6':
     dependencies:

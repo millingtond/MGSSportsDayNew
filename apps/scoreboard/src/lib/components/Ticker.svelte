@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { contrastText } from '@mgs/ui';
+  import { chipStyle } from '@mgs/ui';
 
   export interface TickItem {
     contestId: string;
@@ -21,7 +21,7 @@
           <span class="tick">
             {#if r.winnerColour}<span
                 class="wchip"
-                style="background:{r.winnerColour}; color:{contrastText(r.winnerColour)}">{r.winnerLabel}</span
+                style={chipStyle(r.winnerColour)}>{r.winnerLabel}</span
               >{/if}
             <b>{r.label}</b>
           </span>

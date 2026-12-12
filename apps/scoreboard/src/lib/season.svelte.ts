@@ -1,3 +1,4 @@
+import { YEAR_COLOURS } from '@mgs/ui';
 import { onSnapshot, doc, collection, type Unsubscribe } from 'firebase/firestore';
 import { getDb, paths } from '@mgs/firebase';
 import { nowMinutes } from '@mgs/ui';
@@ -6,10 +7,10 @@ import type { Standings, DisplayControl, FormStanding, EventDef, ScheduleDoc, Co
 export const YEAR_ORDER = ['Y7', 'Y8', 'Y9', 'Y10'];
 
 export const YEAR_META: Record<string, { label: string; short: string; colour: string }> = {
-  Y7: { label: 'Year 7', short: 'Y7', colour: '#ec4899' },
-  Y8: { label: 'Year 8', short: 'Y8', colour: '#22c55e' },
-  Y9: { label: 'Year 9', short: 'Y9', colour: '#eab308' },
-  Y10: { label: 'Year 10', short: 'Y10', colour: '#14b8a6' },
+  Y7: { label: 'Year 7', short: 'Y7', colour: YEAR_COLOURS.Y7! },
+  Y8: { label: 'Year 8', short: 'Y8', colour: YEAR_COLOURS.Y8! },
+  Y9: { label: 'Year 9', short: 'Y9', colour: YEAR_COLOURS.Y9! },
+  Y10: { label: 'Year 10', short: 'Y10', colour: YEAR_COLOURS.Y10! },
 };
 
 /** Reactive season state shared across the scoreboard. */

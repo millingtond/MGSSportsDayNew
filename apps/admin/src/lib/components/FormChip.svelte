@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { contrastText } from '@mgs/ui';
+  import { chipStyle } from '@mgs/ui';
   import type { Form } from '@mgs/config-types';
 
   let { form, formId, forms = [] }: { form?: Form; formId?: string; forms?: Form[] } = $props();
@@ -8,7 +8,7 @@
 </script>
 
 {#if resolved}
-  <span class="chip form-chip" style="background:{resolved.colour}; color:{contrastText(resolved.colour)}">{resolved.label}</span>
+  <span class="chip form-chip" style={chipStyle(resolved.colour)}>{resolved.label}</span>
 {:else if formId}
   <span class="chip form-chip unknown">{formId}</span>
 {/if}
