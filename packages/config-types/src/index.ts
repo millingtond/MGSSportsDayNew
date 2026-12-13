@@ -28,6 +28,18 @@ export function toMillis(v: TimeValue): number | null {
   return typeof v.toMillis === 'function' ? v.toMillis() : null;
 }
 
+// ---------------------------------------------------------------------------
+// Data retention. Prefects' submissions (which carry the prefect's name and a device id) and
+// the audit log are personal data with no use once a season is over: each doc carries an
+// `expireAt` timestamp, and a Firestore TTL policy (firestore.indexes.json) deletes it then.
+// The committed results live on the contests and standings, which are kept.
+// ---------------------------------------------------------------------------
+export const RETENTION_DAYS = 365;
+/** When a doc created at `fromMs` should be deleted (epoch ms). */
+export function retentionExpiry(fromMs: number): number {
+  return fromMs + RETENTION_DAYS * 24 * 60 * 60 * 1000;
+}
+
 /**
  * The calendar year a season id stands for: '2026' -> '2026', '2027-dryrun' -> '2027'.
  * Ids that don't start with a year (test seasons) come back unchanged.
@@ -205,6 +217,8 @@ export interface Submission {
   note?: string | null; // e.g. "possible record" flag text
   winnerMark?: number | null; // optional winning time (seconds) / distance (metres), for record checking
   clarification?: SubmissionClarification | null; // present only while status === 'clarify'
+  /** When Firestore's TTL policy deletes this submission (see RETENTION_DAYS). */
+  expireAt?: TimeValue;
 }
 
 // ---------------------------------------------------------------------------
@@ -343,4 +357,6 @@ export interface AuditEntry {
   before: unknown;
   after: unknown;
   reason: string;
+  /** When Firestore's TTL policy deletes this entry (see RETENTION_DAYS). */
+  expireAt?: TimeValue;
 }

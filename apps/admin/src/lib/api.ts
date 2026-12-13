@@ -57,6 +57,17 @@ export function recordEntry(
   >('recordEntry')({ seasonId: getSeasonId(), recordId, currentScore, currentForm, keepBest }).then((r) => r.data);
 }
 
+export interface RetentionResult {
+  ok: boolean;
+  submissions: number;
+  audit: number;
+  overdue: number;
+}
+/** Stamp a deletion date on older submissions and audit entries (see RETENTION_DAYS). */
+export function applyRetention(): Promise<RetentionResult> {
+  return callable<Record<string, never>, RetentionResult>('applyRetention')({}).then((r) => r.data);
+}
+
 export function recomputeStandings(): Promise<unknown> {
   return callable<{ seasonId: string }, { ok: boolean }>('recomputeStandings')({ seasonId: getSeasonId() }).then((r) => r.data);
 }

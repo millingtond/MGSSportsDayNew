@@ -71,6 +71,34 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 
 ---
 
+## 🗄️ Data safety (set up once; Daniel runs these)
+
+**Retention (GDPR).** Prefect submissions (prefect name, device id) and the audit log are deleted
+automatically **365 days** after they were made, by a Firestore TTL policy on their `expireAt` field.
+Committed results, standings, records and the Hall of Fame are kept. To switch it on:
+
+1. Deploy the policy: `firebase deploy --only firestore:indexes --account danmill72@gmail.com --project mgssportsday-55624`
+   (it lives in `firestore.indexes.json`; Firestore takes a few minutes to build it).
+2. Admin → **Config → Data retention → Apply to older records**, once, so submissions and audit entries
+   written before this existed get a deletion date too. Anything already over a year old goes within a day.
+
+Download the audit log (Admin → Audit) before it expires if you want to keep a copy for sign-off.
+
+**Backups.** Firestore keeps nothing by itself. Turn on both (they cost pennies at this size):
+
+```powershell
+# Point-in-time recovery: roll back to any minute in the last 7 days
+gcloud firestore databases update --database="(default)" --enable-pitr --project mgssportsday-55624
+# Weekly backup, kept for 14 weeks (covers the run-up to the day and the weeks after it)
+gcloud firestore backups schedules create --database="(default)" --recurrence=weekly --day-of-week=SUN --retention=14w --project mgssportsday-55624
+```
+
+To restore, `gcloud firestore databases restore` creates a *new* database from a backup; copy back
+what you need from there. The admin's **Export** and **Back up submissions** downloads are still
+the quickest copy to take on the day itself.
+
+---
+
 ## 🗓️ New season (once a year, after Sports Day)
 
 Rolling 2026 → 2027 takes one data edit, one button and one one-line code change. Deploys are by Daniel.

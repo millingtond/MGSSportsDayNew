@@ -1,7 +1,8 @@
 import { signInAnonymously, onAuthStateChanged, type User } from 'firebase/auth';
-import { collection, doc, onSnapshot, query, where, setDoc, serverTimestamp, type Unsubscribe } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, where, setDoc, serverTimestamp, Timestamp, type Unsubscribe } from 'firebase/firestore';
 import { getDb, getAuthInstance, callable, paths, getSeasonId, SEASON_ID } from '@mgs/firebase';
 import { nowMinutes, eventDayPhase, type DayPhase } from '@mgs/ui';
+import { retentionExpiry } from '@mgs/config-types';
 import type { Form, EventDef, Submission, SubmissionStatus, SubmissionClarification, Placement, ScheduleDoc, Broadcast } from '@mgs/config-types';
 
 const LS = { device: 'mgs_device_id', name: 'mgs_prefect_name', station: 'mgs_station' } as const;
@@ -351,6 +352,7 @@ export function submit(
   // and the season prefix stops a dry-run write from clobbering an unsynced LIVE one in the
   // shared offline cache.
   const id = `${getSeasonId()}__${dev}__${c.contestId}`;
+  const now = Date.now();
   const data: Submission = {
     id,
     seasonId: getSeasonId(),
@@ -367,12 +369,14 @@ export function submit(
       codeId: sess.station.codeId,
       deviceId: dev,
     },
-    clientCreatedAt: Date.now(),
+    clientCreatedAt: now,
     clientSubmissionId: attemptId,
     // Resolved by the server when this write actually arrives, so the tent can see how long a
     // result waited on the phone (Admin → Tent health).
     syncedAt: serverTimestamp() as unknown as Submission['syncedAt'],
     winnerMark,
+    // Deleted automatically a year on (Firestore TTL): it carries the prefect's name.
+    expireAt: Timestamp.fromMillis(retentionExpiry(now)),
   };
   // Intentionally not awaited for the happy path: offline, the promise never resolves, and
   // the local cache write (verified via mySubmissions read-back in the UI) is what we show as

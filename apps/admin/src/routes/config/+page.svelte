@@ -1,10 +1,11 @@
 <script lang="ts">
   import { data } from '$lib/data.svelte';
-  import { saveConfig, saveForm, recomputeStandings, seedSeason } from '$lib/api';
+  import { saveConfig, saveForm, recomputeStandings, seedSeason, applyRetention } from '$lib/api';
   import { toast, errMessage } from '$lib/toast.svelte';
   import { confirm } from '$lib/confirm.svelte';
   import { isDryRun, getSeasonId } from '@mgs/firebase';
   import { YEAR_ORDER, YEAR_META, yearLabel, formsForYear, DEFAULT_LADDER, LINEAR_LADDER, DEFAULT_STRING_OFFSETS } from '$lib/helpers';
+  import { RETENTION_DAYS } from '@mgs/config-types';
   import type { SeasonConfig, Form } from '@mgs/config-types';
 
   let busy = $state(false);
@@ -97,6 +98,30 @@
     try {
       await recomputeStandings();
       toast.success('Standings recomputed.');
+    } catch (e) {
+      toast.error(errMessage(e));
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function stampRetention() {
+    const ok = await confirm({
+      title: 'Apply data retention to older records?',
+      message:
+        'Gives every prefect submission and audit entry that has no deletion date one, a year after it was made. Anything already more than a year old is deleted by Firestore within about a day. Committed results, standings and records are not affected.',
+      confirmLabel: 'Apply retention',
+    });
+    if (!ok) return;
+    busy = true;
+    try {
+      const r = await applyRetention();
+      const n = r.submissions + r.audit;
+      toast.success(
+        n === 0
+          ? 'Everything already has a deletion date.'
+          : `Dated ${r.submissions} submissions and ${r.audit} audit entries${r.overdue ? `; ${r.overdue} are over a year old and will be deleted within a day` : ''}.`,
+      );
     } catch (e) {
       toast.error(errMessage(e));
     } finally {
@@ -274,6 +299,17 @@
         </div>
       </div>
     {/each}
+  </section>
+
+  <section class="card section-card">
+    <div class="section-title">🗄️ Data retention</div>
+    <div class="toggle">
+      <div>
+        <div class="t-name">Prefect submissions and the audit log are deleted after {RETENTION_DAYS} days</div>
+        <div class="t-sub">They hold prefects' names and device ids, so Firestore deletes each one automatically a year after it was made. Committed results, standings, records and the Hall of Fame are kept. Records made before this existed need dating once.</div>
+      </div>
+      <button class="btn" disabled={busy} onclick={stampRetention}>Apply to older records</button>
+    </div>
   </section>
 
   <!-- Danger zone -->

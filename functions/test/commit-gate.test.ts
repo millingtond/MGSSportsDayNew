@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CallableRequest } from 'firebase-functions/v2/https';
 import { computeStandings, pointsForPlacement } from '@mgs/scoring';
+import { RETENTION_DAYS } from '@mgs/config-types';
 import type { Contest, Form, RecordDoc, SeasonConfig, Standings } from '@mgs/config-types';
 import * as fns from '../src/index';
 import { db, recompute, recomputeHooks } from '../src/shared';
@@ -129,6 +130,7 @@ describe('only admins can commit', () => {
     ['seedSeason', fns.seedSeason],
     ['startSeason', fns.startSeason],
     ['publishSchedule', fns.publishSchedule],
+    ['applyRetention', fns.applyRetention],
     ['setCodeActive', fns.setCodeActive],
     ['deleteCode', fns.deleteCode],
     ['addAdmin', fns.addAdmin],
@@ -462,5 +464,50 @@ describe('Season rollover (startSeason)', () => {
     await call(fns.startSeason, { fromSeasonId: from, toSeasonId: to });
     await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: to })).rejects.toMatchObject({ code: 'already-exists' });
     await expect(call(fns.startSeason, { fromSeasonId: from, toSeasonId: to, force: true })).resolves.toMatchObject({ ok: true });
+  });
+});
+
+// =========================================================================================
+describe('data retention (Firestore TTL on submissions and the audit log)', () => {
+  const YEAR_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  const ms = (v: unknown) => (v as { toMillis(): number }).toMillis();
+
+  it('a commit dates the resolved submissions and its own audit entry a year on', async () => {
+    const seasonId = await freshSeason();
+    const forms = await y9Forms(seasonId);
+    const made = Date.now() - 60_000;
+    const subRef = db.doc(`submissions/${seasonId}__dev9__${CONTEST}`);
+    await subRef.set({ seasonId, contestId: CONTEST, status: 'pending', clientCreatedAt: made });
+
+    await call(fns.commitContest, { seasonId, contestId: CONTEST, placements: inOrder(forms) });
+
+    expect(ms((await subRef.get()).get('expireAt'))).toBe(made + YEAR_MS);
+    const audit = await db.collection('audit').where('target', '==', `contests/${CONTEST}`).orderBy('ts', 'desc').limit(1).get();
+    const entry = audit.docs[0]!;
+    expect(ms(entry.get('expireAt'))).toBe(entry.get('ts') + YEAR_MS);
+  });
+
+  it('applyRetention dates older docs once, from when they were made, and leaves dated ones alone', async () => {
+    const tag = `ret-${Date.now().toString(36)}`;
+    const old = Date.now() - 2 * YEAR_MS;
+    const recent = Date.now() - 1000;
+    await db.doc(`submissions/${tag}-old`).set({ seasonId: tag, status: 'committed', clientCreatedAt: old });
+    await db.doc(`submissions/${tag}-new`).set({ seasonId: tag, status: 'pending', clientCreatedAt: recent });
+    const keep = new Date(Date.now() + 5 * YEAR_MS);
+    await db.doc(`submissions/${tag}-dated`).set({ seasonId: tag, status: 'pending', clientCreatedAt: recent, expireAt: keep });
+    await db.doc(`audit/${tag}`).set({ ts: old, action: 'commit', target: tag });
+
+    const first = await call(fns.applyRetention, {});
+    expect(first.ok).toBe(true);
+    expect(first.overdue).toBeGreaterThanOrEqual(2);
+
+    expect(ms((await db.doc(`submissions/${tag}-old`).get()).get('expireAt'))).toBe(old + YEAR_MS);
+    expect(ms((await db.doc(`submissions/${tag}-new`).get()).get('expireAt'))).toBe(recent + YEAR_MS);
+    expect(ms((await db.doc(`submissions/${tag}-dated`).get()).get('expireAt'))).toBe(keep.getTime());
+    expect(ms((await db.doc(`audit/${tag}`).get()).get('expireAt'))).toBe(old + YEAR_MS);
+
+    // Idempotent: a second run finds nothing left to date.
+    const second = await call(fns.applyRetention, {});
+    expect(second.submissions + second.audit).toBe(0);
   });
 });

@@ -1,7 +1,8 @@
 import { initializeApp, getApps } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
 import { computeStandings } from '@mgs/scoring';
+import { retentionExpiry } from '@mgs/config-types';
 import type {
   SeasonConfig,
   Form,
@@ -78,8 +79,9 @@ export async function writeAudit(
   name: string,
   reason: string,
 ): Promise<void> {
+  const ts = Date.now();
   await db.collection('audit').add({
-    ts: Date.now(),
+    ts,
     actor,
     actorName: name,
     action,
@@ -87,7 +89,13 @@ export async function writeAudit(
     before: before ?? null,
     after: after ?? null,
     reason: reason || '',
+    expireAt: expiryTimestamp(ts),
   });
+}
+
+/** The Firestore TTL deadline for a doc created at `fromMs` (see RETENTION_DAYS). */
+export function expiryTimestamp(fromMs: number): Timestamp {
+  return Timestamp.fromMillis(retentionExpiry(fromMs));
 }
 
 /**

@@ -12,7 +12,7 @@ on the live site.
 pnpm install          # once
 pnpm typecheck        # every package type-checks, incl. svelte-check (types + a11y) for all 3 apps
 pnpm test             # scoring engine (28, incl. season rollover) + brand colour helpers (6)
-pnpm test:emulator    # security rules (52) + commit gate (31) against a Firestore emulator it starts itself
+pnpm test:emulator    # security rules (52) + commit gate (34) against a Firestore emulator it starts itself
 pnpm test:e2e         # browser tests of the three apps against the emulators (see below)
 pnpm build            # all 3 apps + functions build for production
 ```

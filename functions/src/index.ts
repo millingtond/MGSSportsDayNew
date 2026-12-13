@@ -21,6 +21,7 @@ import {
   writeAudit,
   recompute,
   assertSeasonWritable,
+  expiryTimestamp,
 } from './shared';
 
 setGlobalOptions({ region: REGION, maxInstances: 10 });
@@ -109,13 +110,16 @@ async function resolveSubmissions(seasonId: string, contestId: string): Promise<
     // Only resolve submissions belonging to this season (dry-run isolation; legacy = live).
     if ((s.get('seasonId') ?? LEGACY_SUBMISSION_SEASON) !== seasonId) return;
     const st = s.get('status');
+    // The server sets the deletion date too, so a phone running an older app (or one that
+    // sent a bad value) can't keep a prefect's name past the retention period.
+    const expireAt = expiryTimestamp(Number(s.get('clientCreatedAt')) || Date.now());
     if (st === 'pending') {
-      batch.update(s.ref, { status: 'committed' });
+      batch.update(s.ref, { status: 'committed', expireAt });
       touched = true;
     } else if (st === 'clarify') {
       // A sent-back submission is moot once the contest is committed — close it out
       // and drop its now-stale question so it never re-surfaces on the prefect's phone.
-      batch.update(s.ref, { status: 'superseded', clarification: null });
+      batch.update(s.ref, { status: 'superseded', clarification: null, expireAt });
       touched = true;
     }
   });
@@ -294,6 +298,38 @@ export const recordEntry = onCall(async (req: CallableRequest) => {
     doScore: updated.doScore,
     kind: updated.doScore === 2 ? 'beat' : updated.doScore === 1 ? 'equal' : 'none',
   };
+});
+
+// ---------------------------------------------------------------------------
+// Data retention backfill. Gives every submission and audit entry written before retention
+// existed an `expireAt` (a year after it was made), so the Firestore TTL policy deletes them on
+// the same schedule as new ones. Safe to run any number of times: docs that already have one are
+// left alone. Returns how many docs it stamped and how many of those are already overdue (TTL
+// deletes those within about a day).
+// ---------------------------------------------------------------------------
+export const applyRetention = onCall(async (req: CallableRequest) => {
+  const uid = requireAdmin(req);
+  const name = actorName(req);
+  const now = Date.now();
+  const counts = { submissions: 0, audit: 0, overdue: 0 };
+  const writer = db.bulkWriter();
+  for (const [col, timeField] of [
+    ['submissions', 'clientCreatedAt'],
+    ['audit', 'ts'],
+  ] as const) {
+    const snap = await db.collection(col).get();
+    for (const d of snap.docs) {
+      if (d.get('expireAt') != null) continue;
+      const made = Number(d.get(timeField)) || now;
+      const expireAt = expiryTimestamp(made);
+      if (expireAt.toMillis() <= now) counts.overdue++;
+      void writer.update(d.ref, { expireAt });
+      counts[col]++;
+    }
+  }
+  await writer.close();
+  await writeAudit('config-change', 'retention', null, counts, uid, name, 'applied data retention to older records');
+  return { ok: true, ...counts };
 });
 
 // ---------------------------------------------------------------------------
