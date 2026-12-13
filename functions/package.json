@@ -18,9 +18,9 @@
     "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "esbuild": "^0.21.5",
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

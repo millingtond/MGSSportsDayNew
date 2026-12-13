@@ -19,13 +19,13 @@
     "firebase": "^11.1.0"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.6",
-    "@sveltejs/kit": "^2.8.3",
-    "@sveltejs/vite-plugin-svelte": "^4.0.2",
-    "cross-env": "^7.0.3",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "cross-env": "^10.1.0",
     "svelte": "^5.2.7",
-    "svelte-check": "^4.1.0",
-    "typescript": "^5.7.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^7.0.2",
     "vite": "^5.4.11"
   }
 }
