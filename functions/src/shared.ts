@@ -65,6 +65,11 @@ export function validatePlacements(raw: unknown): Placement[] {
     if (typeof athleteName === 'string' && athleteName.trim()) {
       placement.athleteName = athleteName.trim().slice(0, 60);
     }
+    // Optional mark (field events entered as distances) — kept so the tent can see how it was ranked.
+    const mark = (item as { mark?: unknown })?.mark;
+    if (typeof mark === 'number' && Number.isFinite(mark) && mark > 0 && mark < 100000) {
+      placement.mark = Math.round(mark * 1000) / 1000;
+    }
     out.push(placement);
   }
   return out;

@@ -29,7 +29,7 @@ Admin → **Pre-flight** checks most of this list for you (season, date, timetab
 
 ## 👥 Who does what
 
-- **Prefects (trackside):** scan their station QR → tap their name once → after each race, tap the forms **in finishing order** → **Submit**. It says *Saved* instantly, even with no signal, and syncs itself. *If their phone is dead or won't scan: write on the paper sheet and walk it to the tent.*
+- **Prefects (trackside):** scan their station QR → tap their name once → after each race, tap the forms **in finishing order** → **Submit**. At **field events** they type each form's best distance or height instead, and the app works out the places (equal marks share a place); *Tap the order* is still there if they prefer. It says *Saved* instantly, even with no signal, and syncs itself. *If their phone is dead or won't scan: write on the paper sheet and walk it to the tent.*
 - **Results tent (admin):** work the **Review Queue** — green/agreed results commit in one tap (or press **C** to commit all agreed); red **conflicts** show a diff, pick the right one. Type **paper sheets** in via **Contests**. Enter record marks. Keep an eye on the status strip, and glance at **Tent health** now and then: it lists every station with when it was last heard from, and puts any station with an **overdue** race (or gone **quiet** for 20+ minutes with races still to come) at the top.
 - **Announcer (optional):** Admin → **Announcer** on a laptop or tablet by the PA. Each committed result appears as a script to read out; it moves to the newest one on its own. Set how awkward form names are said under **Config → Forms → Say it as…**.
 - **Board operator:** runs the scoreboard, and works the **Suspense → Reveal** kill‑switch around announcements.

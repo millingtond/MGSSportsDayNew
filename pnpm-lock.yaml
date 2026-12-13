@@ -78,6 +78,9 @@ importers:
       '@mgs/firebase':
         specifier: workspace:*
         version: link:../../packages/firebase
+      '@mgs/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@mgs/ui':
         specifier: workspace:*
         version: link:../../packages/ui

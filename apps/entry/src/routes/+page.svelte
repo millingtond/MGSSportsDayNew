@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { chipStyle, ordinal, formatClock, parseMark, validateMarkInput, markPlaceholder, markFormatHint, markInputMode, looksLikeMinutes } from '@mgs/ui';
+  import { chipStyle, ordinal, formatClock, parseMark, validateMarkInput, markPlaceholder, markFormatHint, markInputMode, looksLikeMinutes, formatMark } from '@mgs/ui';
+  import { rankByMarks } from '@mgs/scoring';
   import { isDryRun, getSeasonId } from '@mgs/firebase';
   import type { Placement } from '@mgs/config-types';
   import {
@@ -36,7 +37,10 @@
   let verifyTimer: ReturnType<typeof setTimeout> | undefined;
 
   type Screen = 'pick-year' | 'pick-event' | 'pick-string' | 'order' | 'confirm' | 'saved';
-  let wiz = $state<{ screen: Screen; year: string; eventId: string; str: string; placements: Placement[]; attemptId: string; absent: string[]; winnerMark: string; winnerName: string }>({
+  // Field events can be entered as each form's best mark ('marks'), which the app ranks; anything
+  // can be entered by tapping forms in finishing order ('tap').
+  type EntryMode = 'tap' | 'marks';
+  let wiz = $state<{ screen: Screen; year: string; eventId: string; str: string; placements: Placement[]; attemptId: string; absent: string[]; winnerMark: string; winnerName: string; mode: EntryMode; marks: Record<string, string> }>({
     screen: 'pick-year',
     year: '',
     eventId: '',
@@ -46,6 +50,8 @@
     absent: [],
     winnerMark: '',
     winnerName: '',
+    mode: 'tap',
+    marks: {},
   });
 
   onMount(() => {
@@ -92,6 +98,38 @@
   );
   let remindBlank = $state(false);
   const yearForms = $derived(wiz.year ? formsForYear(wiz.year) : []);
+
+  // ---- Field events entered as marks ----
+  const isField = $derived(selectedEvent?.discipline === 'field');
+  const markUnits = $derived(selectedEvent?.recordUnits ?? 'metre');
+  const markChecks = $derived(
+    Object.fromEntries(yearForms.map((f) => [f.id, validateMarkInput(wiz.eventId, wiz.marks[f.id] ?? '', markUnits)])),
+  );
+  const ranked = $derived(rankByMarks(yearForms.map((f) => ({ formId: f.id, mark: markChecks[f.id]?.value ?? null })), markUnits));
+  const rankPos = $derived(new Map(ranked.map((p) => [p.formId, p.position])));
+  // An unreadable or impossible mark has to be fixed before the result can be reviewed.
+  const marksBlocked = $derived(
+    yearForms.some((f) => {
+      const c = markChecks[f.id];
+      return !!c && !c.empty && (c.level === 'invalid' || c.level === 'impossible');
+    }),
+  );
+  const tiedPlaces = $derived(ranked.filter((p, i) => ranked.some((q, j) => j !== i && q.position === p.position)).length);
+  function setMode(m: EntryMode) {
+    if (wiz.mode === m) return;
+    wiz.mode = m;
+    wiz.placements = [];
+    wiz.absent = [];
+    confirmClear = false;
+  }
+  function reviewMarks() {
+    if (!ranked.length || marksBlocked) return;
+    wiz.placements = ranked;
+    wiz.absent = [];
+    // The best mark is the winning mark, so record checking works exactly as before.
+    wiz.winnerMark = ranked[0]?.mark != null ? String(ranked[0].mark) : '';
+    back('confirm');
+  }
   const placedIds = $derived(new Set(wiz.placements.map((p) => p.formId)));
   const pool = $derived(yearForms.filter((f) => !placedIds.has(f.id)));
   const submitted = $derived(submittedContestIds());
@@ -186,6 +224,8 @@
     wiz.absent = [];
     wiz.winnerMark = '';
     wiz.winnerName = '';
+    wiz.marks = {};
+    wiz.mode = selectedEvent?.discipline === 'field' ? 'marks' : 'tap';
     remindBlank = false;
     wiz.attemptId = newAttemptId();
     wiz.screen = 'order';
@@ -261,7 +301,7 @@
     resetSave();
     enteredViaTap = false;
     remindBlank = false;
-    wiz = { screen: 'pick-year', year: '', eventId: '', str: '', placements: [], attemptId: '', absent: [], winnerMark: '', winnerName: '' };
+    wiz = { screen: 'pick-year', year: '', eventId: '', str: '', placements: [], attemptId: '', absent: [], winnerMark: '', winnerName: '', mode: 'tap', marks: {} };
   }
   function correction() {
     resetSave();
@@ -271,6 +311,8 @@
     wiz.absent = [];
     wiz.winnerMark = '';
     wiz.winnerName = '';
+    wiz.marks = {};
+    wiz.mode = selectedEvent?.discipline === 'field' ? 'marks' : 'tap';
     wiz.attemptId = newAttemptId();
     wiz.screen = 'order';
   }
@@ -483,12 +525,51 @@
       </div>
     {:else if wiz.screen === 'order'}
       <div class="step">
-        <h2 class="step-title">Finishing order</h2>
+        <h2 class="step-title">{wiz.mode === 'marks' ? 'Best marks' : 'Finishing order'}</h2>
         <p class="step-sub">{YEAR_LABEL[wiz.year] ?? wiz.year} · {selectedEvent?.label} · {wiz.str} race</p>
         {#if submitted.has(contestId)}
           <p class="pill sync" style="align-self:flex-start;">⚠ Already submitted — this will replace it</p>
         {/if}
+        {#if isField}
+          <div class="mode-toggle" role="group" aria-label="How to enter this result">
+            <button type="button" aria-pressed={wiz.mode === 'marks'} onclick={() => setMode('marks')}>Enter {markUnits === 'metre' ? (wiz.eventId === 'highJump' ? 'heights' : 'distances') : 'times'}</button>
+            <button type="button" aria-pressed={wiz.mode === 'tap'} onclick={() => setMode('tap')}>Tap the order</button>
+          </div>
+        {/if}
 
+        {#if wiz.mode === 'marks'}
+          <p class="muted" style="margin:0;">
+            Type each form's <b>best</b> {markUnits === 'metre' ? 'mark in metres' : 'time'}. The app works out the places. Leave a form blank if it didn't compete.
+          </p>
+          <div class="marks">
+            {#each yearForms as f (f.id)}
+              {@const chk = markChecks[f.id]}
+              {@const pos = rankPos.get(f.id)}
+              <div class="mark-row" class:has={!!pos}>
+                <span class="pchip" style={chipStyle(f.colour)}>{f.label}</span>
+                <input
+                  type="text"
+                  inputmode={markInputMode(wiz.eventId, markUnits)}
+                  autocomplete="off"
+                  aria-label="Best mark for {f.label}"
+                  placeholder={markPlaceholder(wiz.eventId, markUnits)}
+                  bind:value={wiz.marks[f.id]}
+                />
+                <span class="mrank" aria-live="polite">{pos ? ordinal(pos) : ''}</span>
+              </div>
+              {#if chk && !chk.empty && chk.level !== 'ok'}
+                <p class="mark-warn {chk.level === 'invalid' ? 'impossible' : chk.level}">{chk.level === 'unusual' ? '⚠️' : '🚫'} {chk.message}</p>
+              {/if}
+            {/each}
+          </div>
+          <p class="progress-pill">
+            {ranked.length} of {yearForms.length} with a mark{tiedPlaces ? ` · ${tiedPlaces} sharing a place` : ''}
+          </p>
+          <div class="actionbar">
+            <button class="btn btn-block" onclick={() => back(enteredViaTap ? 'pick-year' : 'pick-string')}>← Back</button>
+            <button class="btn btn-primary" style="flex:1;" disabled={!ranked.length || marksBlocked} onclick={reviewMarks}>Review →</button>
+          </div>
+        {:else}
         {@render markField()}
 
         <p class="progress-pill">Placed {wiz.placements.length} of {yearForms.length}</p>
@@ -540,6 +621,7 @@
           {/if}
           <button class="btn btn-primary" style="flex:1;" disabled={!wiz.placements.length} onclick={() => back('confirm')}>Review →</button>
         </div>
+        {/if}
       </div>
     {:else if wiz.screen === 'confirm'}
       <div class="step">
@@ -547,9 +629,10 @@
         <p class="step-sub">{YEAR_LABEL[wiz.year] ?? wiz.year} · {selectedEvent?.label} · {wiz.str} race</p>
         <div class="placed">
           {#each wiz.placements as p}
-            <div class="placed-row" style="grid-template-columns: 3.4rem 1fr;">
+            <div class="placed-row" style="grid-template-columns: 3.4rem 1fr auto;">
               <span class="pos">{ordinal(p.position)}</span>
               <span><span class="pchip" style={chipStyle(colour(p.formId))}>{label(p.formId)}</span></span>
+              <span class="pmark">{p.mark != null ? formatMark(p.mark, markUnits) : ''}</span>
             </div>
           {/each}
         </div>
@@ -571,7 +654,7 @@
             </div>
           </div>
         {/if}
-        {@render markField()}
+        {#if wiz.mode !== 'marks'}{@render markField()}{/if}
         {#if wiz.placements[0]}
           <div class="mark-field">
             <label for="winname">
@@ -625,9 +708,10 @@
           </div>
           <div class="placed receipt">
             {#each wiz.placements as p (p.formId)}
-              <div class="placed-row" style="grid-template-columns: 3.4rem 1fr;">
+              <div class="placed-row" style="grid-template-columns: 3.4rem 1fr auto;">
                 <span class="pos">{ordinal(p.position)}</span>
                 <span><span class="pchip" style={chipStyle(colour(p.formId))}>{label(p.formId)}</span></span>
+                <span class="pmark">{p.mark != null ? formatMark(p.mark, markUnits) : ''}</span>
               </div>
             {/each}
           </div>
@@ -897,4 +981,18 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
   .map-scroll img { display: block; width: 100%; height: auto; }
+  /* Field events entered as marks */
+  .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--border-strong); border-radius: var(--r-md); overflow: hidden; }
+  .mode-toggle button { font: inherit; font-weight: 800; min-height: 48px; border: 0; background: var(--surface); color: var(--text); cursor: pointer; }
+  .mode-toggle button + button { border-left: 1px solid var(--border-strong); }
+  .mode-toggle button[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); }
+  .marks { display: flex; flex-direction: column; gap: 0.45rem; }
+  .mark-row { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr 3rem; gap: 0.6rem; align-items: center; }
+  .mark-row .pchip { justify-self: start; }
+  .mark-row input { font-size: 1.15rem; font-variant-numeric: tabular-nums; min-height: 48px; }
+  .mrank { font-weight: 800; font-size: 1.05rem; text-align: right; color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
+  .pmark { font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  @media (forced-colors: active) {
+    .mode-toggle button[aria-pressed='true'] { outline: 3px solid CanvasText; outline-offset: -3px; }
+  }
 </style>

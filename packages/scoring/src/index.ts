@@ -13,7 +13,9 @@
 import type {
   Contest,
   Form,
+  Placement,
   RecordDoc,
+  RecordUnits,
   ScoringConfig,
   SeasonConfig,
   Standings,
@@ -143,6 +145,27 @@ export function rollRecords(
       doScore: 0,
     };
   });
+}
+
+/**
+ * Field events: turn each form's best mark into a finishing order. Higher is better for metres,
+ * lower for seconds. Equal marks (to the centimetre / hundredth) share a place, and the next
+ * place is skipped (1, 2, 2, 4), which is how the scoring engine already treats dead heats.
+ * Forms with no mark didn't compete and are left out.
+ */
+export function rankByMarks(entries: { formId: string; mark: number | null | undefined }[], units: RecordUnits): Placement[] {
+  const key = (m: number) => Math.round(m * 100);
+  const marked = entries
+    .filter((e): e is { formId: string; mark: number } => typeof e.mark === 'number' && Number.isFinite(e.mark) && e.mark > 0)
+    .map((e) => ({ formId: e.formId, mark: e.mark, k: key(e.mark) }))
+    .sort((a, b) => (units === 'second' ? a.k - b.k : b.k - a.k));
+  const out: Placement[] = [];
+  marked.forEach((e, i) => {
+    const prev = out[i - 1];
+    const position = prev && marked[i - 1]!.k === e.k ? prev.position : i + 1;
+    out.push({ formId: e.formId, position, mark: e.mark });
+  });
+  return out;
 }
 
 export function contestLabel(c: Pick<Contest, 'year' | 'event' | 'string'>): string {

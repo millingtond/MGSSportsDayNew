@@ -494,6 +494,7 @@
                     <span class="pos num">{p.position}</span>
                     <FormChip formId={p.formId} forms={data.forms} />
                     {#if p.athleteName}<span class="ath">{p.athleteName}</span>{/if}
+                    {#if p.mark != null}<span class="pmark">{formatMark(p.mark, data.events.find((e) => e.id === sub.event)?.recordUnits ?? 'metre')}</span>{/if}
                   </li>
                 {/each}
               </ol>
@@ -757,4 +758,5 @@
   .help-card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 0.9rem; margin: 0; font-size: 0.88rem; }
   .help-card dt { white-space: nowrap; }
   .help-card dd { margin: 0; color: var(--text-muted); }
+  .pmark { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 </style>

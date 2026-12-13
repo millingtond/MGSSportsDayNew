@@ -24,6 +24,7 @@ export const CODES = {
   day: { code: 'E2EDAY', areaCode: '100m-Finish', eventScope: ['100m'] },
   lock: { code: 'E2ELOCK', areaCode: 'Lockout-Test', eventScope: ['100m'] },
   offline: { code: 'E2EOFF', areaCode: 'Offline-Test', eventScope: ['200m'] },
+  field: { code: 'E2EFIELD', areaCode: 'Shot-Circle', eventScope: ['shot'] },
 } as const;
 
 if (!getApps().length) initializeApp({ projectId: PROJECT });

@@ -138,6 +138,8 @@ export interface Placement {
   formId: string;
   position: number; // 1-based; ties share the same position
   athleteName?: string; // optional (Phase 2: individual champions) — back-fillable
+  /** Field events: this form's best mark (metres), when the prefect entered distances. */
+  mark?: number;
 }
 
 export interface Contest {

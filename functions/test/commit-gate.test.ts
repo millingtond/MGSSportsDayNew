@@ -176,6 +176,23 @@ describe('only admins can commit', () => {
 
 // =========================================================================================
 describe('the commit gate rejects bad input', () => {
+  it("keeps a field event's marks on the committed result, and drops a mark that is not a number", async () => {
+    const seasonId = await freshSeason();
+    const [a, b, c] = await y9Forms(seasonId);
+    const placements = [
+      { formId: a!.id, position: 1, mark: 9.41 },
+      { formId: b!.id, position: 2, mark: 'far' },
+      { formId: c!.id, position: 2, mark: 8.05 },
+    ];
+    await call(fns.commitContest, { seasonId, contestId: 'Y9__shot__A', placements });
+    const stored = (await contest(seasonId, 'Y9__shot__A')).placements;
+    expect(stored).toEqual([
+      { formId: a!.id, position: 1, mark: 9.41 },
+      { formId: b!.id, position: 2 },
+      { formId: c!.id, position: 2, mark: 8.05 },
+    ]);
+  });
+
   it('rejects a form placed twice, empty placements, bad positions and unknown contests', async () => {
     const seasonId = await freshSeason();
     const [a, b] = await y9Forms(seasonId);
