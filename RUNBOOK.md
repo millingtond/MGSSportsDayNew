@@ -14,6 +14,9 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 
 ## ✅ T‑minus: pre‑flight (the day before / that morning)
 
+Admin → **Pre-flight** checks most of this list for you (season, date, timetable, roster, codes covering every event, leftovers from rehearsals, standings, board mode, admins). Get it to **All set**, then do the rest by hand.
+
+
 - [ ] **Wipe the test data.** Admin → **Config → Danger zone → Reset season**. The board should go blank (0 of 100). *(Reset keeps station access codes, so printed QR cards survive it.)*
 - [ ] **Board is Live.** Admin → **Dashboard** → confirm the status strip says *Board is LIVE* (not Suspense).
 - [ ] **Add your helpers as admins.** Admin → **Admins** → add each tent helper's email (they each create an account first, then you add them).

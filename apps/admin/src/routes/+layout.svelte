@@ -55,6 +55,7 @@
   }
   const nav: NavItem[] = [
     { href: '/', label: 'Dashboard', ico: 'dashboard' },
+    { href: '/preflight', label: 'Pre-flight', ico: 'check' },
     { href: '/standings', label: 'Champions Sheet', ico: 'trophy' },
     { href: '/queue', label: 'Review Queue', ico: 'inbox', badge: () => pendingCount },
     { href: '/announce', label: 'Announcer', ico: 'mic' },

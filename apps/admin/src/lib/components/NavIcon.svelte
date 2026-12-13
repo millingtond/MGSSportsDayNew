@@ -1,7 +1,7 @@
 <script lang="ts" module>
   export type IconName =
     | 'dashboard' | 'trophy' | 'inbox' | 'calendar' | 'map' | 'flag'
-    | 'award' | 'sliders' | 'key' | 'user-check' | 'users' | 'file' | 'mic' | 'activity';
+    | 'award' | 'sliders' | 'key' | 'user-check' | 'users' | 'file' | 'mic' | 'activity' | 'check';
 </script>
 
 <script lang="ts">
@@ -33,6 +33,8 @@
     <circle cx="9" cy="7" r="4" /><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" /><path d="m16 11 2 2 4-4" />
   {:else if name === 'mic'}
     <rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" />
+  {:else if name === 'check'}
+    <circle cx="12" cy="12" r="9" /><path d="m8 12.5 2.8 2.8L16.5 9.5" />
   {:else if name === 'activity'}
     <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
   {:else if name === 'users'}
