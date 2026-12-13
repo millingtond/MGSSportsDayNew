@@ -1,0 +1,29 @@
+# Dependabot opens pull requests for outdated dependencies and GitHub Actions.
+# CI (verify + e2e) runs on every PR, so a bump is only merged once the whole day still works.
+# Grouped and monthly, so it's a handful of PRs a month rather than dozens.
+version: 2
+updates:
+  - package-ecosystem: npm # covers the pnpm workspace (pnpm-lock.yaml)
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      firebase:
+        patterns: ['firebase', 'firebase-*', '@firebase/*']
+      svelte:
+        patterns: ['svelte', 'svelte-*', '@sveltejs/*', 'vite', '@vitejs/*']
+      tooling:
+        dependency-type: development
+    ignore:
+      # Major versions of the client SDK change the apps' data layer: upgrade them by hand.
+      - dependency-name: firebase
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

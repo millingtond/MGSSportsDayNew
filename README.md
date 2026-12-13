@@ -31,7 +31,7 @@ records (never incremented), so corrections are always safe.
 
 ## Prerequisites
 
-- Node 20+ and `pnpm` (via `corepack enable pnpm`), Java 17+ (for the Firestore emulator), Firebase CLI.
+- Node 22+ (the Cloud Functions run on Node 24; CI uses 24) and `pnpm` (via `corepack enable pnpm`), Java 21+ (for the Firestore emulator), Firebase CLI.
 
 ## Local development
 

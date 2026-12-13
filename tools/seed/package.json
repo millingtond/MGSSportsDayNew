@@ -19,7 +19,7 @@
     "@mgs/config-types": "workspace:*",
     "@mgs/scoring": "workspace:*",
     "firebase": "^11.1.0",
-    "firebase-admin": "^13.0.1"
+    "firebase-admin": "^13.10.0"
   },
   "devDependencies": {
     "@types/node": "^20.17.0",

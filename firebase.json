@@ -7,7 +7,7 @@
     {
       "source": "functions",
       "codebase": "default",
-      "runtime": "nodejs22",
+      "runtime": "nodejs24",
       "predeploy": ["npm --prefix functions run build"],
       "ignore": ["node_modules", ".git", "*.local", "src", "test", "tsconfig.json", "vitest.config.ts"]
     }
