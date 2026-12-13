@@ -148,14 +148,30 @@ export async function saveForm(formId: string, patch: Record<string, unknown>): 
 
 export async function setControl(patch: { mode: DisplayMode; message?: string | null; revealScope?: string | null }): Promise<void> {
   const uid = getAuthInstance().currentUser?.uid ?? '';
-  await setDoc(doc(getDb(), paths.control()), {
-    seasonId: getSeasonId(),
-    mode: patch.mode,
-    message: patch.message ?? null,
-    revealScope: patch.revealScope ?? null,
-    updatedAt: Date.now(),
-    updatedBy: uid,
-  });
+  // Merged, so changing the board's mode leaves any public notice in place.
+  await setDoc(
+    doc(getDb(), paths.control()),
+    {
+      seasonId: getSeasonId(),
+      mode: patch.mode,
+      message: patch.message ?? null,
+      revealScope: patch.revealScope ?? null,
+      updatedAt: Date.now(),
+      updatedBy: uid,
+    },
+    { merge: true },
+  );
+}
+
+/** Show a notice to spectators on every public board (empty message is ignored). */
+export async function setNotice(message: string): Promise<void> {
+  const trimmed = message.trim().slice(0, 160);
+  if (!trimmed) return;
+  await setDoc(doc(getDb(), paths.control()), { seasonId: getSeasonId(), notice: { message: trimmed, at: Date.now() } }, { merge: true });
+}
+
+export async function clearNotice(): Promise<void> {
+  await setDoc(doc(getDb(), paths.control()), { seasonId: getSeasonId(), notice: null }, { merge: true });
 }
 
 /** Push an urgent message to every prefect's entry app (empty message is ignored). */

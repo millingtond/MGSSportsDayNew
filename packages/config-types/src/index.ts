@@ -295,6 +295,17 @@ export interface DisplayControl {
   revealScope: string | null; // null = all / whole school
   updatedAt: number;
   updatedBy: string;
+  /**
+   * A notice for spectators, shown on every public board (live, kiosk and the suspense screen) until
+   * cleared: "Relays moved to 14:30", "Lost property at the hub". This doc is world-readable, so it
+   * never carries who set it.
+   */
+  notice?: PublicNotice | null;
+}
+
+export interface PublicNotice {
+  message: string;
+  at: number; // epoch ms set (doubles as its id)
 }
 
 /**

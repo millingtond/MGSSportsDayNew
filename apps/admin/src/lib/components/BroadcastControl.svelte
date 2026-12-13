@@ -1,17 +1,56 @@
 <script lang="ts">
   import Modal from './Modal.svelte';
   import { data } from '$lib/data.svelte';
-  import { sendBroadcast, clearBroadcast } from '$lib/api';
+  import { sendBroadcast, clearBroadcast, setNotice, clearNotice } from '$lib/api';
   import { toast, errMessage } from '$lib/toast.svelte';
   import { confirm } from '$lib/confirm.svelte';
   import { formatDateTime } from '$lib/helpers';
+
+  // 'prefects': an urgent message on every prefect's entry app (signed-in only).
+  // 'public': a notice for spectators on every public scoreboard.
+  let { audience = 'prefects' }: { audience?: 'prefects' | 'public' } = $props();
+  const pub = $derived(audience === 'public');
+  const max = $derived(pub ? 160 : 280);
 
   let open = $state(false);
   let text = $state('');
   let busy = $state(false);
 
-  // The live message, if any (active flag + a non-empty body).
-  const active = $derived(data.broadcast?.active && data.broadcast.message ? data.broadcast : null);
+  // The live message, if any.
+  const active = $derived.by(() => {
+    if (pub) {
+      const n = data.control?.notice;
+      return n?.message ? { message: n.message, at: n.at, byName: '' } : null;
+    }
+    return data.broadcast?.active && data.broadcast.message ? data.broadcast : null;
+  });
+  const copy = $derived(
+    pub
+      ? {
+          open: '📣 Notice on the public board',
+          live: '📣 Live on the public board',
+          title: 'Notice on the public board',
+          note: 'Shown to spectators on every scoreboard (phones, the big screen and the Suspense screen) until you clear it. Anyone can see it, so keep it to public information.',
+          placeholder: 'e.g. Relays moved to 14:30. Lost property is at the hub.',
+          send: 'Show on the board',
+          sent: 'Notice is showing on the public board.',
+          clearTitle: 'Clear the notice?',
+          clearMsg: 'Remove the notice from every public scoreboard.',
+          cleared: 'Notice cleared.',
+        }
+      : {
+          open: '📢 Message all prefects',
+          live: '📢 Live to prefects',
+          title: 'Message all prefects',
+          note: "This appears at the top of every prefect's entry app until you clear it. Use it for urgent field messages — a rain delay, an event moved, or “come and check in with the tent”.",
+          placeholder: 'e.g. Rain delay — pause all field events until further notice.',
+          send: 'Send to prefects',
+          sent: 'Message sent to all prefects.',
+          clearTitle: 'Clear the message?',
+          clearMsg: "Remove the broadcast from every prefect's app.",
+          cleared: 'Message cleared.',
+        },
+  );
 
   function openComposer() {
     text = active?.message ?? '';
@@ -25,8 +64,8 @@
     }
     busy = true;
     try {
-      await sendBroadcast(msg);
-      toast.success('Message sent to all prefects.');
+      await (pub ? setNotice(msg) : sendBroadcast(msg));
+      toast.success(copy.sent);
       open = false;
     } catch (e) {
       toast.error(errMessage(e));
@@ -35,16 +74,12 @@
     }
   }
   async function clear() {
-    const ok = await confirm({
-      title: 'Clear the message?',
-      message: "Remove the broadcast from every prefect's app.",
-      confirmLabel: 'Clear message',
-    });
+    const ok = await confirm({ title: copy.clearTitle, message: copy.clearMsg, confirmLabel: 'Clear' });
     if (!ok) return;
     busy = true;
     try {
-      await clearBroadcast();
-      toast.success('Message cleared.');
+      await (pub ? clearNotice() : clearBroadcast());
+      toast.success(copy.cleared);
       open = false;
     } catch (e) {
       toast.error(errMessage(e));
@@ -56,12 +91,12 @@
 
 <div class="bcast-bar">
   {#if active}
-    <div class="bcast-live">
+    <div class="bcast-live" class:pub>
       <span class="bcast-dot" aria-hidden="true"></span>
       <div class="bcast-live-text">
-        <span class="bcast-label">📢 Live to prefects</span>
+        <span class="bcast-label">{copy.live}</span>
         <span class="bcast-msg">“{active.message}”</span>
-        <span class="bcast-meta">{active.byName || 'Results tent'} · {formatDateTime(active.at)}</span>
+        <span class="bcast-meta">{active.byName ? `${active.byName} · ` : ''}{formatDateTime(active.at)}</span>
       </div>
       <div class="bcast-actions">
         <button class="btn" disabled={busy} onclick={openComposer}>Edit</button>
@@ -69,30 +104,28 @@
       </div>
     </div>
   {:else}
-    <button class="btn bcast-open" onclick={openComposer}>📢 Message all prefects</button>
+    <button class="btn bcast-open" onclick={openComposer}>{copy.open}</button>
   {/if}
 </div>
 
 {#if open}
-  <Modal open title="Message all prefects" onclose={() => (open = false)}>
-    <p class="bcast-note">
-      This appears at the top of every prefect's entry app until you clear it. Use it for urgent field
-      messages — a rain delay, an event moved, or “come and check in with the tent”.
-    </p>
+  <Modal open title={copy.title} onclose={() => (open = false)}>
+    <p class="bcast-note">{copy.note}</p>
     <textarea
       class="bcast-input"
       rows="3"
-      maxlength="280"
+      maxlength={max}
+      aria-label={pub ? 'Notice text' : 'Message text'}
       bind:value={text}
-      placeholder="e.g. Rain delay — pause all field events until further notice."
+      placeholder={copy.placeholder}
     ></textarea>
-    <div class="bcast-count">{text.length}/280</div>
+    <div class="bcast-count">{text.length}/{max}</div>
     {#snippet footer()}
       {#if active}<button class="btn btn-ghost" disabled={busy} onclick={clear}>Clear current</button>{/if}
       <span style="flex:1"></span>
       <button class="btn" disabled={busy} onclick={() => (open = false)}>Cancel</button>
       <button class="btn btn-primary" disabled={busy || !text.trim()} onclick={send}>
-        {busy ? 'Sending…' : active ? 'Update message' : 'Send to prefects'}
+        {busy ? 'Sending…' : active ? 'Update' : copy.send}
       </button>
     {/snippet}
   </Modal>
@@ -106,6 +139,9 @@
     border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border)); border-radius: var(--r-md);
     background: var(--warn-soft); padding: 0.6rem 0.8rem;
   }
+  .bcast-live.pub { border-color: color-mix(in srgb, var(--brand) 40%, var(--border)); background: var(--brand-soft, var(--surface-2)); }
+  .bcast-live.pub .bcast-label { color: var(--brand); }
+  .bcast-live.pub .bcast-dot { background: var(--brand); }
   .bcast-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--warn); flex: none; box-shadow: 0 0 0 0 var(--warn); animation: bpulse 1.8s infinite; }
   @keyframes bpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 55%, transparent); } 70% { box-shadow: 0 0 0 0.5rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
   @media (prefers-reduced-motion: reduce) { .bcast-dot { animation: none; } }

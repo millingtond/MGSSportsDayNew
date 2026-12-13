@@ -40,7 +40,7 @@ command then starts the Auth, Firestore and Functions emulators and drives the a
 with Playwright:
 1. A prefect claims a station from its QR link and submits a race.
 2. The tent commits it from the Review Queue, and the public board updates live.
-3. Suspense hides the board, and Live brings it back.
+3. Suspense hides the board, and Live brings it back. A notice from the tent shows on the board (and the Suspense screen) until cleared.
 4. The DRY RUN banner shows on a rehearsal season.
 5. A station code switched off mid-entry is refused on the next submit.
 6. A result entered with no signal survives a reload while still offline, syncs exactly once, and

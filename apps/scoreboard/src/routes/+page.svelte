@@ -19,6 +19,7 @@
   import SuspenseScreen from '$lib/components/SuspenseScreen.svelte';
   import RevealScreen from '$lib/components/RevealScreen.svelte';
   import NowNext from '$lib/components/NowNext.svelte';
+  import NoticeBanner from '$lib/components/NoticeBanner.svelte';
   import Schedule from '$lib/components/Schedule.svelte';
   import PhoneQr from '$lib/components/PhoneQr.svelte';
   import { isKioskDisplay, setTheme } from '$lib/theme';
@@ -346,7 +347,7 @@
   <div class="dryrun-banner">⚠ DRY RUN — “{seasonName}” · a rehearsal, not the live board</div>
 {/if}
 {#if mode === 'suspense'}
-  <SuspenseScreen message={season.control?.message} />
+  <SuspenseScreen message={season.control?.message} notice={season.control?.notice?.message ?? null} />
 {:else if mode === 'revealed' && std && !showFullResults}
   <RevealScreen standings={std} scope={season.control?.revealScope} />
   <button class="see-results" onclick={() => (showFullResults = true)}>See full results &amp; tables →</button>
@@ -407,6 +408,7 @@
       </div>
     </header>
     {#if !kiosk}<FollowBar />{/if}
+    <NoticeBanner big={kiosk} />
 
     <nav class="tabs">
       {#each tabs as t}

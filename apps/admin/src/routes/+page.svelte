@@ -7,6 +7,7 @@
   import { YEAR_ORDER, YEAR_META } from '$lib/helpers';
   import { exportStandingsCsv, exportArchiveJson } from '$lib/export';
   import { backup, backupNow, setAutoBackup } from '$lib/backup.svelte';
+  import BroadcastControl from '$lib/components/BroadcastControl.svelte';
   import { getSeasonId, isDryRun, SEASON_ID } from '@mgs/firebase';
   import type { DisplayMode } from '@mgs/config-types';
 
@@ -284,6 +285,10 @@
     </div>
     <button class="btn" disabled={busy} onclick={saveMessage}>Save message</button>
   </div>
+
+  <div class="notice-row">
+    <BroadcastControl audience="public" />
+  </div>
 </section>
 
 <!-- Progress + counts -->
@@ -438,4 +443,5 @@
   .fresh-card.stale { border: 2px solid color-mix(in srgb, var(--warn) 50%, transparent); background: color-mix(in srgb, var(--warn-soft) 40%, var(--surface)); }
   .auto-toggle { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
   .auto-toggle input { width: 1.05rem; height: 1.05rem; cursor: pointer; }
+  .notice-row { margin-top: 0.9rem; }
 </style>
