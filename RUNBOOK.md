@@ -39,9 +39,9 @@ The one‑page plan for running the day. (For *testing* the platform beforehand,
 2. **Keep the queue drained.** Commit agreed results as they land (keyboard: **J/K** to move, **Enter** to commit, **C** for all‑agreed). Don't let a backlog build before announcements.
 3. **Before the final announcements** (e.g. before the relays, or before prize‑giving):
    1. Drain the queue and ask every tent laptop to **stop committing**.
-   2. Admin → **Dashboard → ♻️ Recompute now**, and wait for *"Standings recomputed."* **Press it even if the dashboard says "up to date"**: if two laptops committed at the same moment, the board can end up one result behind, and the "up to date" check can't detect that case.
+   2. Glance at the Dashboard: it should say the standings are **up to date**. If it doesn't, press **♻️ Recompute now** and wait for *"Standings recomputed."* (Laptops committing at the same moment can no longer leave the board a result behind: each recompute waits for the others.)
    3. Admin → **Dashboard → Suspense**. The public board hides the live result so the winner stays a secret.
-4. **The reveal.** If anything was committed or corrected during Suspense, press **♻️ Recompute now** again first. Then, when you're ready to announce: **Reveal Champions** → the board plays the champion animation with confetti. **Go Live** afterwards to return to normal.
+4. **The reveal.** Every commit made during Suspense updates the standings as usual, so there's nothing to recompute first. Then, when you're ready to announce: **Reveal Champions** → the board plays the champion animation with confetti. **Go Live** afterwards to return to normal.
 
 ---
 

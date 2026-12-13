@@ -94,27 +94,39 @@ export async function writeAudit(
  * The authoritative recompute: re-derive the WHOLE standings doc from all committed
  * contests + records + config. Idempotent — never an increment. Carries the previous
  * schoolPos so the scoreboard can draw up/down arrows.
+ *
+ * Runs as a transaction. Every recompute reads every contest and record and then writes the
+ * standings doc, so Firestore serialises recomputes against each other and against the commits
+ * that change those docs. When two laptops commit at once, whichever recompute commits last has
+ * therefore seen both results: the board can no longer be left one result behind. (Retries on
+ * contention are handled by runTransaction.)
  */
+/** Test seam: lets the commit-gate tests hold a recompute between its reads and its write. */
+export const recomputeHooks: { afterRead?: (seasonId: string) => Promise<void> } = {};
+
 export async function recompute(seasonId: string): Promise<Standings> {
   const seasonRef = db.doc(`seasons/${seasonId}`);
   const standingsRef = db.doc(`standings/${seasonId}`);
-  const [configSnap, formsSnap, contestsSnap, recordsSnap, prevSnap] = await Promise.all([
-    seasonRef.get(),
-    seasonRef.collection('forms').get(),
-    seasonRef.collection('contests').get(),
-    seasonRef.collection('records').get(),
-    standingsRef.get(),
-  ]);
-  if (!configSnap.exists) throw new HttpsError('failed-precondition', `season ${seasonId} not found`);
+  return db.runTransaction(async (tx) => {
+    const [configSnap, formsSnap, contestsSnap, recordsSnap, prevSnap] = await Promise.all([
+      tx.get(seasonRef),
+      tx.get(seasonRef.collection('forms')),
+      tx.get(seasonRef.collection('contests')),
+      tx.get(seasonRef.collection('records')),
+      tx.get(standingsRef),
+    ]);
+    if (!configSnap.exists) throw new HttpsError('failed-precondition', `season ${seasonId} not found`);
 
-  const config = configSnap.data() as SeasonConfig;
-  const forms = formsSnap.docs.map((d) => d.data() as Form);
-  const contests = contestsSnap.docs.map((d) => d.data() as Contest);
-  const records = recordsSnap.docs.map((d) => d.data() as RecordDoc);
-  const prevStandings = prevSnap.exists ? (prevSnap.data() as Standings) : null;
+    const config = configSnap.data() as SeasonConfig;
+    const forms = formsSnap.docs.map((d) => d.data() as Form);
+    const contests = contestsSnap.docs.map((d) => d.data() as Contest);
+    const records = recordsSnap.docs.map((d) => d.data() as RecordDoc);
+    const prevStandings = prevSnap.exists ? (prevSnap.data() as Standings) : null;
+    if (recomputeHooks.afterRead) await recomputeHooks.afterRead(seasonId);
 
-  const standings = computeStandings({ contests, records, forms, config, prevStandings });
-  standings.computedAt = Date.now();
-  await standingsRef.set(standings);
-  return standings;
+    const standings = computeStandings({ contests, records, forms, config, prevStandings });
+    standings.computedAt = Date.now();
+    tx.set(standingsRef, standings);
+    return standings;
+  });
 }

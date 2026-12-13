@@ -12,7 +12,7 @@ import type { CallableRequest } from 'firebase-functions/v2/https';
 import { computeStandings, pointsForPlacement } from '@mgs/scoring';
 import type { Contest, Form, RecordDoc, SeasonConfig, Standings } from '@mgs/config-types';
 import * as fns from '../src/index';
-import { db } from '../src/shared';
+import { db, recompute, recomputeHooks } from '../src/shared';
 
 // ---- callers -----------------------------------------------------------------------------
 
@@ -295,6 +295,52 @@ describe('recomputing standings after a correction', () => {
 
     await call(fns.unvoidContest, { seasonId, contestId: CONTEST });
     expect(table(await standings(seasonId)).forms).toEqual(corrected.forms);
+  });
+
+  // The race the RUNBOOK used to work around with "press Recompute anyway": two laptops commit
+  // at the same moment, and the slower recompute, which never saw the other result, writes last.
+  it('several laptops committing at the same moment never leave the board a result behind', async () => {
+    const seasonId = await freshSeason();
+    const forms = await y9Forms(seasonId);
+    const live = ['Y9__100m__A', 'Y9__100m__B', 'Y9__200m__A', 'Y9__300m__C', 'Y9__800m__A', 'Y9__shot__A'];
+
+    await Promise.all(
+      live.map((contestId, i) =>
+        call(fns.commitContest, { seasonId, contestId, placements: inOrder(i % 2 ? [...forms].reverse() : forms) }, i % 2 ? ADMIN_2 : ADMIN),
+      ),
+    );
+
+    const stored = await standings(seasonId);
+    expect(stored.progress.committed).toBe(live.length);
+    expect(table(stored)).toEqual(table(await fromScratch(seasonId)));
+  });
+
+  // The same race, forced: a recompute has read every contest, then a commit (and its own
+  // recompute) lands before the first recompute writes. The late writer must not win with a
+  // table that is missing the new result.
+  it('a recompute that read before a commit cannot overwrite the newer table', async () => {
+    const seasonId = await freshSeason();
+    const forms = await y9Forms(seasonId);
+    let hold = true;
+    let readDone!: () => void;
+    const firstRead = new Promise<void>((r) => (readDone = r));
+    recomputeHooks.afterRead = async (sid) => {
+      if (sid !== seasonId || !hold) return;
+      hold = false; // only the first attempt is held
+      readDone();
+      await new Promise((r) => setTimeout(r, 1500)); // the commit lands meanwhile
+    };
+    try {
+      const slow = recompute(seasonId);
+      await firstRead;
+      await call(fns.commitContest, { seasonId, contestId: CONTEST, placements: inOrder(forms) });
+      await slow;
+    } finally {
+      delete recomputeHooks.afterRead;
+    }
+    const stored = await standings(seasonId);
+    expect(stored.progress.committed).toBe(1);
+    expect(table(stored)).toEqual(table(await fromScratch(seasonId)));
   });
 });
 
