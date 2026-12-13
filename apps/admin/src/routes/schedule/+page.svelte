@@ -2,7 +2,8 @@
   import { scheduleView, overdueSlots, formatClock, eventDayPhase, formatEventDate } from '@mgs/ui';
   import type { ScheduleSlot } from '@mgs/config-types';
   import { data } from '$lib/data.svelte';
-  import { setScheduleOffset, setScheduleEventDate, publishSchedule, setControl } from '$lib/api';
+  import { setScheduleOffset, setScheduleEventDate, publishSchedule, setControl, saveScheduleSlots } from '$lib/api';
+  import { KINDS, toDrafts, blankDraft, checkDrafts, type DraftSlot } from '$lib/schedule-edit';
   import { confirm } from '$lib/confirm.svelte';
   import { toast, errMessage } from '$lib/toast.svelte';
 
@@ -72,6 +73,15 @@
   let publishing = $state(false);
   async function publish() {
     if (publishing) return;
+    if (sched?.slots?.length) {
+      const ok = await confirm({
+        title: 'Re-publish the standard timetable?',
+        message:
+          'Replaces the running order with the standard one built into the system, undoing any edits made here. The event date and the running-behind offset are kept.',
+        confirmLabel: 'Re-publish',
+      });
+      if (!ok) return;
+    }
     publishing = true;
     try {
       const r = await publishSchedule();
@@ -112,6 +122,68 @@
       toast.error(errMessage(e));
     } finally {
       savingDate = false;
+    }
+  }
+
+  // ---- Edit timetable ----
+  let editing = $state(false);
+  let drafts = $state<DraftSlot[]>([]);
+  let savingSlots = $state(false);
+  const YEAR_RANK: Record<string, number> = { Y7: 1, Y8: 2, Y9: 3, Y10: 4 };
+  const raceOptions = $derived(
+    [...data.contests].sort((a, b) => {
+      const ea = data.events.find((e) => e.id === a.event)?.order ?? 99;
+      const eb = data.events.find((e) => e.id === b.event)?.order ?? 99;
+      return (YEAR_RANK[a.year] ?? 9) - (YEAR_RANK[b.year] ?? 9) || ea - eb || a.string.localeCompare(b.string);
+    }),
+  );
+  const check = $derived(
+    checkDrafts(
+      drafts,
+      data.contests.map((c) => c.id),
+      contestLabel,
+    ),
+  );
+  function startEdit() {
+    drafts = toDrafts(sched?.slots ?? []);
+    editing = true;
+  }
+  function insertAfter(i: number) {
+    drafts.splice(i + 1, 0, blankDraft(drafts[i]));
+  }
+  function addRace(i: number, e: Event) {
+    const sel = e.currentTarget as HTMLSelectElement;
+    const cid = sel.value;
+    sel.value = '';
+    const d = drafts[i];
+    if (!d || !cid || d.contestIds.includes(cid)) return;
+    d.contestIds.push(cid);
+    if (!d.label.trim()) d.label = contestLabel(cid);
+    if (d.kind === 'info') {
+      const ev = data.events.find((x) => x.id === cid.split('__')[1]);
+      d.kind = ev?.isRelay ? 'relay' : ev?.discipline === 'field' ? 'field' : 'track';
+    }
+  }
+  async function cancelEdit() {
+    const before = JSON.stringify(toDrafts(sched?.slots ?? []).map(({ key: _k, ...r }) => r));
+    const now = JSON.stringify(drafts.map(({ key: _k, ...r }) => r));
+    if (before !== now) {
+      const ok = await confirm({ title: 'Discard your changes?', message: 'The timetable stays as it was.', confirmLabel: 'Discard' });
+      if (!ok) return;
+    }
+    editing = false;
+  }
+  async function saveSlots() {
+    if (savingSlots || check.errors.length) return;
+    savingSlots = true;
+    try {
+      await saveScheduleSlots(check.slots);
+      toast.success(`Timetable saved: ${check.slots.length} rows. Every board shows it now.`);
+      editing = false;
+    } catch (e) {
+      toast.error(errMessage(e));
+    } finally {
+      savingSlots = false;
     }
   }
 
@@ -261,7 +333,68 @@
     {/if}
 
     <section class="card">
-      <h2>Full timetable <button class="btn btn-ghost tiny" disabled={publishing} onclick={publish}>{publishing ? 'Publishing…' : '↻ Re-publish'}</button></h2>
+      <h2>
+        Full timetable
+        {#if !editing}
+          <span class="h2-actions">
+            <button class="btn tiny" onclick={startEdit}>✎ Edit timetable</button>
+            <button class="btn btn-ghost tiny" disabled={publishing} onclick={publish}>{publishing ? 'Publishing…' : '↻ Re-publish standard'}</button>
+          </span>
+        {/if}
+      </h2>
+      {#if editing}
+        <p class="muted small">
+          Change times, rename, add a row (lunch, prize-giving) or take one out. Times are the planned ones: the
+          running-behind offset is still added on top. Saving updates every board straight away.
+        </p>
+        <ol class="editor" aria-label="Timetable rows">
+          {#each drafts as d, i (d.key)}
+            <li class="erow">
+              <div class="eline">
+                <input class="etime" type="time" aria-label="Time, row {i + 1}" bind:value={d.time} />
+                <select class="ekind" aria-label="Kind, row {i + 1}" bind:value={d.kind}>
+                  {#each KINDS as k (k.id)}<option value={k.id}>{k.label}</option>{/each}
+                </select>
+                <input class="elabel" type="text" aria-label="Name, row {i + 1}" maxlength="80" placeholder="e.g. Lunch" bind:value={d.label} />
+                <button class="btn btn-ghost icon" aria-label="Remove row {i + 1}" title="Remove this row" onclick={() => drafts.splice(i, 1)}>✕</button>
+              </div>
+              <div class="eline">
+                <input class="earea" type="text" aria-label="Place, row {i + 1}" maxlength="60" placeholder="Place (optional)" bind:value={d.area} />
+                <div class="races">
+                  {#each d.contestIds as cid (cid)}
+                    <span class="rchip">
+                      {contestLabel(cid)}
+                      <button aria-label="Take {contestLabel(cid)} off row {i + 1}" onclick={() => d.contestIds.splice(d.contestIds.indexOf(cid), 1)}>×</button>
+                    </span>
+                  {/each}
+                  <select class="eadd" aria-label="Add a race to row {i + 1}" onchange={(e) => addRace(i, e)}>
+                    <option value="">+ Race…</option>
+                    {#each raceOptions as c (c.id)}
+                      {#if !d.contestIds.includes(c.id)}<option value={c.id}>{contestLabel(c.id)}</option>{/if}
+                    {/each}
+                  </select>
+                </div>
+                <button class="btn btn-ghost tiny" onclick={() => insertAfter(i)}>+ Row below</button>
+              </div>
+            </li>
+          {/each}
+        </ol>
+        {#if !drafts.length}
+          <button class="btn" onclick={() => drafts.push(blankDraft())}>+ Add a row</button>
+        {/if}
+        {#if check.errors.length || check.warnings.length}
+          <ul class="problems" aria-label="Problems with the timetable">
+            {#each check.errors as e (e)}<li class="err">{e}</li>{/each}
+            {#each check.warnings as w (w)}<li class="warn">{w}</li>{/each}
+          </ul>
+        {/if}
+        <div class="edit-foot">
+          <button class="btn" disabled={savingSlots} onclick={cancelEdit}>Cancel</button>
+          <button class="btn btn-primary" disabled={savingSlots || check.errors.length > 0} onclick={saveSlots}>
+            {savingSlots ? 'Saving…' : 'Save timetable'}
+          </button>
+        </div>
+      {:else}
       <div class="timeline">
         {#each rows as row (row.time)}
           <div class="trow" class:now={rowNow(row.time)}>
@@ -278,6 +411,7 @@
           </div>
         {/each}
       </div>
+      {/if}
     </section>
   {/if}
 </div>
@@ -291,7 +425,28 @@
   .empty p { margin: 0; }
   .empty .hint { font-size: 0.85rem; color: var(--text-muted); }
   h2 { margin: 0 0 0.6rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
-  h2 .tiny { margin-left: auto; font-size: 0.75rem; padding: 0.2rem 0.55rem; font-weight: 700; }
+  h2 .tiny { font-size: 0.75rem; padding: 0.2rem 0.55rem; font-weight: 700; }
+  .h2-actions { margin-left: auto; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .small { font-size: 0.85rem; margin: 0 0 0.6rem; }
+
+  /* Timetable editor */
+  .editor { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .erow { border: 1px solid var(--border); border-radius: var(--r-md); padding: 0.55rem 0.65rem; background: var(--surface-2); display: flex; flex-direction: column; gap: 0.4rem; }
+  .eline { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
+  .etime { width: 7.2rem; font-variant-numeric: tabular-nums; }
+  .ekind { width: auto; }
+  .elabel { flex: 1 1 14rem; min-width: 0; }
+  .earea { flex: 0 1 12rem; min-width: 0; }
+  .races { flex: 1 1 16rem; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+  .rchip { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0.15rem 0.1rem 0.5rem; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border-strong); }
+  .rchip button { border: 0; background: none; font: inherit; cursor: pointer; color: var(--text-muted); min-width: 28px; min-height: 28px; border-radius: 50%; }
+  .rchip button:hover { color: var(--danger); }
+  .eadd { width: auto; max-width: 14rem; }
+  .icon { min-width: 44px; }
+  .problems { margin: 0.7rem 0 0; padding-left: 1.2rem; font-size: 0.86rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .problems .err { color: var(--danger); font-weight: 700; }
+  .problems .warn { color: var(--warn); }
+  .edit-foot { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.8rem; }
 
   /* Now / next + offset */
   .nn { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }

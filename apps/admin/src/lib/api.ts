@@ -2,7 +2,7 @@
 
 import { setDoc, updateDoc, addDoc, doc, collection } from 'firebase/firestore';
 import { getDb, callable, paths, getSeasonId, getAuthInstance } from '@mgs/firebase';
-import type { SeasonConfig, DisplayMode, Placement } from '@mgs/config-types';
+import type { SeasonConfig, DisplayMode, Placement, ScheduleSlot } from '@mgs/config-types';
 import { sha256hex, generateCode } from './helpers';
 
 // ---- Callable Cloud Functions ----------------------------------------------
@@ -207,6 +207,11 @@ export function publishSchedule(): Promise<{ ok: boolean; slots: number }> {
 /** Adjust the timetable's "running N minutes behind" offset (shifts now/next/overdue). */
 export async function setScheduleOffset(offsetMin: number): Promise<void> {
   await updateDoc(doc(getDb(), paths.schedule()), { offsetMin: Math.round(offsetMin) });
+}
+
+/** Replace the timetable's slots (Schedule → Edit timetable). Keeps the offset and the date. */
+export async function saveScheduleSlots(slots: ScheduleSlot[]): Promise<void> {
+  await updateDoc(doc(getDb(), paths.schedule()), { slots });
 }
 
 /** Set the event date ('YYYY-MM-DD') — now/next/overdue only go live on this day. */

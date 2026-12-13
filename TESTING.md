@@ -11,7 +11,7 @@ on the live site.
 ```bash
 pnpm install          # once
 pnpm typecheck        # every package type-checks, incl. svelte-check (types + a11y) for all 3 apps
-pnpm test             # scoring engine (28, incl. season rollover) + brand colour helpers (6) + admin pre-flight (5)
+pnpm test             # scoring engine (28, incl. season rollover) + brand colour helpers (6) + admin pre-flight (5) and timetable editing (6)
 pnpm test:emulator    # security rules (52) + commit gate (34) against a Firestore emulator it starts itself
 pnpm test:e2e         # browser tests of the three apps against the emulators (see below)
 pnpm build            # all 3 apps + functions build for production
@@ -50,6 +50,7 @@ with Playwright:
 9. The Announcer turns a committed result into a script, using the roster's "Say it as" names.
 10. Tent health shows which stations are sending, which are off, and flags one with an overdue race.
 11. Pre-flight flags an event no station code covers, and turns green as soon as a code covers it.
+12. The tent edits the timetable (moves a race, adds prize-giving) and the public Schedule tab follows.
 
 It needs Java 21+, the Firebase CLI and the Playwright browser (`pnpm --filter @mgs/e2e exec
 playwright install chromium`, once). It uses the standard emulator ports (8080, 9099, 5001), so stop
