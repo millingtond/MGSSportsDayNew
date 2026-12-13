@@ -11,6 +11,10 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="robots" content="noindex" />
     <title>MGS Sports Day — Results Entry</title>
+    <!-- Open the connections a prefect needs (data, sign-in, code claim) while the app code downloads. -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://europe-west2-mgssportsday-55624.cloudfunctions.net" crossorigin />
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="tap">

@@ -4,6 +4,9 @@
   import '@mgs/ui/tokens.css';
   import '../app.css';
   import { appUpdate } from '$lib/updates.svelte';
+  // Imported here so the Firebase SDK is part of the app shell's preloaded files: the phone
+  // downloads it alongside the page code rather than after it.
+  import '$lib/session.svelte';
 
   let { children } = $props();
 

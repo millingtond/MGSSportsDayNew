@@ -29,6 +29,8 @@ export const season = $state({
 
 let unsubs: Unsubscribe[] = [];
 let clockTimer: ReturnType<typeof setInterval> | undefined;
+let detailTimer: ReturnType<typeof setTimeout> | undefined;
+let detailStarted = false;
 
 export function startSeason(): void {
   if (unsubs.length) return;
@@ -47,6 +49,7 @@ export function startSeason(): void {
         season.connected = !snap.metadata.fromCache;
         season.lastUpdate = Date.now();
         season.ready = true;
+        startDetail();
       },
       () => {
         season.connected = false;
@@ -63,6 +66,17 @@ export function startSeason(): void {
       season.events = snap.docs.map((d) => d.data() as EventDef).sort((a, b) => a.order - b.order);
     }),
   );
+  // Contests + records (~150 docs) only add detail, so they wait for the standings to land
+  // first: on a weak signal the leaderboard isn't queued behind them. A fallback starts them
+  // anyway if the standings are slow.
+  detailTimer = setTimeout(startDetail, 3000);
+}
+
+function startDetail(): void {
+  if (detailStarted || !unsubs.length) return;
+  detailStarted = true;
+  clearTimeout(detailTimer);
+  const db = getDb();
   // Contests + records are world-readable (the commit gate is enforced by Cloud Functions, not
   // read rules), so the Events view can name the winner and show the mark without any extra doc.
   unsubs.push(
@@ -80,6 +94,8 @@ export function startSeason(): void {
 export function stopSeason(): void {
   unsubs.forEach((u) => u());
   unsubs = [];
+  clearTimeout(detailTimer);
+  detailStarted = false;
   if (clockTimer) {
     clearInterval(clockTimer);
     clockTimer = undefined;
