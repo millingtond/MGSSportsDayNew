@@ -88,33 +88,39 @@ export const commitContest = onCall(async (req: CallableRequest) => {
     return { action, newVersion, before };
   });
 
-  await writeAudit(result.action, `contests/${contestId}`, result.before, { placements }, uid, name, reason || result.action);
-
-  // Resolve any outstanding submissions for this contest (single-field query, no composite index).
-  const subs = await db.collection('submissions').where('contestId', '==', contestId).get();
-  if (!subs.empty) {
-    const batch = db.batch();
-    let touched = false;
-    subs.forEach((s) => {
-      // Only resolve submissions belonging to this season (dry-run isolation; legacy = live).
-      if ((s.get('seasonId') ?? LEGACY_SUBMISSION_SEASON) !== seasonId) return;
-      const st = s.get('status');
-      if (st === 'pending') {
-        batch.update(s.ref, { status: 'committed' });
-        touched = true;
-      } else if (st === 'clarify') {
-        // A sent-back submission is moot once the contest is committed — close it out
-        // and drop its now-stale question so it never re-surfaces on the prefect's phone.
-        batch.update(s.ref, { status: 'superseded', clarification: null });
-        touched = true;
-      }
-    });
-    if (touched) await batch.commit();
-  }
-
-  await recompute(seasonId);
+  // The new standings are what every phone is waiting for, and they depend only on the contest
+  // just committed — so recompute runs alongside the bookkeeping instead of after it.
+  await Promise.all([
+    recompute(seasonId),
+    writeAudit(result.action, `contests/${contestId}`, result.before, { placements }, uid, name, reason || result.action),
+    resolveSubmissions(seasonId, contestId),
+  ]);
   return { ok: true, version: result.newVersion, action: result.action };
 });
+
+/** Close out the prefects' submissions for a contest that has just been committed. */
+async function resolveSubmissions(seasonId: string, contestId: string): Promise<void> {
+  // Single-field query, no composite index.
+  const subs = await db.collection('submissions').where('contestId', '==', contestId).get();
+  if (subs.empty) return;
+  const batch = db.batch();
+  let touched = false;
+  subs.forEach((s) => {
+    // Only resolve submissions belonging to this season (dry-run isolation; legacy = live).
+    if ((s.get('seasonId') ?? LEGACY_SUBMISSION_SEASON) !== seasonId) return;
+    const st = s.get('status');
+    if (st === 'pending') {
+      batch.update(s.ref, { status: 'committed' });
+      touched = true;
+    } else if (st === 'clarify') {
+      // A sent-back submission is moot once the contest is committed — close it out
+      // and drop its now-stale question so it never re-surfaces on the prefect's phone.
+      batch.update(s.ref, { status: 'superseded', clarification: null });
+      touched = true;
+    }
+  });
+  if (touched) await batch.commit();
+}
 
 // ---------------------------------------------------------------------------
 // Void / unvoid a contest (excludes/includes it from scoring; never deletes).
@@ -134,8 +140,10 @@ export const voidContest = onCall(async (req: CallableRequest) => {
   if (!snap.exists) throw new HttpsError('not-found', 'contest not found');
   const before = snap.data() as Contest;
   await ref.update({ status: 'void', voidReason: reason });
-  await writeAudit('void', `contests/${contestId}`, before, { status: 'void', voidReason: reason }, uid, name, reason);
-  await recompute(seasonId);
+  await Promise.all([
+    recompute(seasonId),
+    writeAudit('void', `contests/${contestId}`, before, { status: 'void', voidReason: reason }, uid, name, reason),
+  ]);
   return { ok: true };
 });
 
@@ -153,8 +161,10 @@ export const unvoidContest = onCall(async (req: CallableRequest) => {
   const before = snap.data() as Contest;
   const restored = (before.placements?.length ?? 0) > 0 ? 'committed' : 'outstanding';
   await ref.update({ status: restored, voidReason: null });
-  await writeAudit('unvoid', `contests/${contestId}`, before, { status: restored }, uid, name, 'unvoid');
-  await recompute(seasonId);
+  await Promise.all([
+    recompute(seasonId),
+    writeAudit('unvoid', `contests/${contestId}`, before, { status: restored }, uid, name, 'unvoid'),
+  ]);
   return { ok: true, status: restored };
 });
 
@@ -272,8 +282,10 @@ export const recordEntry = onCall(async (req: CallableRequest) => {
 
   if (changed) {
     await ref.set(updated);
-    await writeAudit('record', `records/${recordId}`, rec, updated, uid, name, `record entry ${recordId}`);
-    await recompute(seasonId);
+    await Promise.all([
+      recompute(seasonId),
+      writeAudit('record', `records/${recordId}`, rec, updated, uid, name, `record entry ${recordId}`),
+    ]);
   }
 
   return {
