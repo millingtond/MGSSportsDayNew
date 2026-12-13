@@ -21,14 +21,14 @@ test('the tent moves a race and adds prize-giving, and the public timetable foll
   await page.getByRole('button', { name: '✎ Edit timetable' }).click();
 
   // Swap the two races by moving the 100m after the 200m.
-  await page.getByLabel('Time, row 1').fill('09:20');
+  await page.getByLabel('Time, row 1', { exact: true }).fill('09:20');
   // A row below the 200m for prize-giving; it can't be saved without a name.
   await page.getByRole('button', { name: '+ Row below' }).nth(1).click();
-  await page.getByLabel('Time, row 3').fill('15:30');
+  await page.getByLabel('Time, row 3', { exact: true }).fill('15:30');
   await expect(page.getByLabel('Problems with the timetable')).toContainText('give it a name');
   await expect(page.getByRole('button', { name: 'Save timetable' })).toBeDisabled();
-  await page.getByLabel('Name, row 3').fill('Prize giving');
-  await page.getByLabel('Place, row 3').fill('Main field');
+  await page.getByLabel('Name, row 3', { exact: true }).fill('Prize giving');
+  await page.getByLabel('Place, row 3', { exact: true }).fill('Main field');
   await page.getByRole('button', { name: 'Save timetable' }).click();
   await expect(page.getByRole('button', { name: '✎ Edit timetable' })).toBeVisible();
 

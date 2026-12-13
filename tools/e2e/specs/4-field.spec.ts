@@ -29,6 +29,8 @@ test('distances become a finishing order, ties share a place, and the tent sees 
   // A typo that can't be right blocks the review until it's fixed.
   await phone.getByLabel(`Best mark for ${forms[3]!.label}`).fill('99');
   await expect(phone.getByText(/impossibly far/)).toBeVisible();
+  await expect(row(forms[3]!.label).locator('.mrank')).toHaveText(''); // a typo never takes a place
+  await expect(row(f2!.label).locator('.mrank')).toHaveText('1st');
   await expect(phone.getByRole('button', { name: 'Review →' })).toBeDisabled();
   await phone.getByLabel(`Best mark for ${forms[3]!.label}`).fill('');
 

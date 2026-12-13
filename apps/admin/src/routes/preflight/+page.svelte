@@ -75,10 +75,10 @@
 {/if}
 
 <style>
-  .verdict { border-left: 6px solid var(--up); background: var(--up-soft); font-size: 1.05rem; margin-bottom: 1rem; }
+  .verdict { padding: 0.85rem 1.1rem; border-left: 6px solid var(--up); background: var(--up-soft); font-size: 1.05rem; margin-bottom: 1rem; }
   .verdict.v-warn { border-left-color: var(--warn); background: var(--warn-soft); }
   .verdict.v-fail { border-left-color: var(--danger); background: var(--danger-soft); }
-  .checks { list-style: none; margin: 0; padding: 0; }
+  .checks { list-style: none; margin: 0; padding: 0; overflow: hidden; }
   .check {
     display: grid; grid-template-columns: 4.2rem 1fr auto; gap: 0.85rem; align-items: center;
     padding: 0.8rem 1rem; border-bottom: 1px solid var(--border);

@@ -26,7 +26,7 @@
     border-radius: var(--r-md);
     background: var(--brand-soft);
     border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
-    border-left: 6px solid var(--brand);
+    border-left: 6px solid var(--highlight);
     color: var(--heading);
     animation: drop 420ms var(--ease-out, ease-out) both;
   }

@@ -105,7 +105,12 @@
   const markChecks = $derived(
     Object.fromEntries(yearForms.map((f) => [f.id, validateMarkInput(wiz.eventId, wiz.marks[f.id] ?? '', markUnits)])),
   );
-  const ranked = $derived(rankByMarks(yearForms.map((f) => ({ formId: f.id, mark: markChecks[f.id]?.value ?? null })), markUnits));
+  // Only marks that could be real are ranked: a typo flagged as impossible never takes a place.
+  const usable = (id: string): number | null => {
+    const c = markChecks[id];
+    return c && (c.level === 'ok' || c.level === 'unusual') ? c.value : null;
+  };
+  const ranked = $derived(rankByMarks(yearForms.map((f) => ({ formId: f.id, mark: usable(f.id) })), markUnits));
   const rankPos = $derived(new Map(ranked.map((p) => [p.formId, p.position])));
   // An unreadable or impossible mark has to be fixed before the result can be reviewed.
   const marksBlocked = $derived(
@@ -987,9 +992,9 @@
   .mode-toggle button + button { border-left: 1px solid var(--border-strong); }
   .mode-toggle button[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); }
   .marks { display: flex; flex-direction: column; gap: 0.45rem; }
-  .mark-row { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr 3rem; gap: 0.6rem; align-items: center; }
-  .mark-row .pchip { justify-self: start; }
-  .mark-row input { font-size: 1.15rem; font-variant-numeric: tabular-nums; min-height: 48px; }
+  .mark-row { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr) 2.8rem; gap: 0.5rem; align-items: center; }
+  .mark-row .pchip { justify-self: start; font-weight: 800; padding: 0.3rem 0.5rem; border-radius: var(--r-sm); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mark-row input { width: 100%; min-width: 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; min-height: 48px; }
   .mrank { font-weight: 800; font-size: 1.05rem; text-align: right; color: var(--heading); font-variant-numeric: lining-nums tabular-nums; }
   .pmark { font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
   @media (forced-colors: active) {
