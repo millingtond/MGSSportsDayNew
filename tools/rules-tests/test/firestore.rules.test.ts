@@ -362,6 +362,7 @@ describe('the public (signed out) can read the scoreboard and nothing private', 
     'accessCodes/c1',
     'admins/admin-1',
     'broadcast/2026',
+    'reviewing/2026', // which admin is working on what (staff names)
     'secrets/x', // anything not explicitly listed is denied
   ])('cannot read %s', async (path) => {
     await assertFails(getDoc(doc(publicDb(), path)));
@@ -380,5 +381,21 @@ describe('the public (signed out) can read the scoreboard and nothing private', 
     'submissions/2026__dev-p1__Y9__100m__A',
   ])('cannot write %s', async (path) => {
     await assertFails(setDoc(doc(publicDb(), path), { forged: true }));
+  });
+});
+
+describe('review presence (which tent laptop is working on which result)', () => {
+  const mark = { 'Y9__100m__A': { 'admin-1': { name: 'tent@mgs.test', doing: 'amending', at: 1 } } };
+
+  it('admins can mark themselves as working on a result, and see each other', async () => {
+    await assertSucceeds(setDoc(doc(adminDb(), 'reviewing/2026'), mark));
+    await assertSucceeds(getDoc(doc(adminDb(), 'reviewing/2026')));
+  });
+
+  it('prefects, signed-in users without a role and the public can neither see nor write it', async () => {
+    for (const db of [prefectDb('p1'), noRoleDb(), publicDb()]) {
+      await assertFails(getDoc(doc(db, 'reviewing/2026')));
+      await assertFails(setDoc(doc(db, 'reviewing/2026'), mark));
+    }
   });
 });

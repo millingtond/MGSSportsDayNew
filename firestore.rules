@@ -89,6 +89,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ---- Who in the tent is working on which contest right now (soft lock) ----
+    // { [contestId]: { [uid]: { name, doing, at } } }. Admin-only: it holds staff names.
+    match /reviewing/{sid} {
+      allow read, write: if isAdmin();
+    }
+
     // ---- Audit log: admin-readable, only Functions write ----
     match /audit/{id} {
       allow read: if isAdmin();

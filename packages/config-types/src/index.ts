@@ -347,6 +347,21 @@ export interface ScheduleDoc {
 }
 
 // ---------------------------------------------------------------------------
+// Review presence: which tent laptop is working on which contest (a soft lock)
+// ---------------------------------------------------------------------------
+
+export type ReviewActivity = 'committing' | 'amending' | 'editing' | 'sending back';
+
+export interface ReviewPresence {
+  name: string; // admin display name or email
+  doing: ReviewActivity;
+  at: number; // epoch ms of the latest heartbeat; stale after a minute
+}
+
+/** reviewing/{seasonId}: { [contestId]: { [uid]: ReviewPresence } }. Admin-only. */
+export type ReviewingDoc = Record<string, Record<string, ReviewPresence>>;
+
+// ---------------------------------------------------------------------------
 // Audit / access
 // ---------------------------------------------------------------------------
 

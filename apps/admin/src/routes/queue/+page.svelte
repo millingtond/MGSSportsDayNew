@@ -10,6 +10,7 @@
   import FinishingOrderEditor from '$lib/components/FinishingOrderEditor.svelte';
   import BroadcastControl from '$lib/components/BroadcastControl.svelte';
   import Modal from '$lib/components/Modal.svelte';
+  import { claim, useOthers, presenceText } from '$lib/presence.svelte';
   import type { Submission, Placement } from '@mgs/config-types';
 
   type Flag = 'clean' | 'duplicate' | 'conflict' | 'partial';
@@ -104,14 +105,26 @@
   }
 
   async function commitSubmission(g: Group, sub: Submission, silent = false): Promise<boolean> {
-    if (!silent) {
-      const ok = await confirm({
-        title: 'Commit result?',
-        message: `Commit the finishing order for ${g.label}. This scores the contest and updates the public standings.`,
-        confirmLabel: 'Commit',
-      });
-      if (!ok) return false;
+    // Tell the other tent laptops this result is being committed, and warn if one of them is
+    // already in the middle of it.
+    const release = silent ? () => {} : claim(g.contestId, 'committing');
+    try {
+      if (!silent) {
+        const busyElsewhere = presenceText(useOthers(g.contestId));
+        const ok = await confirm({
+          title: 'Commit result?',
+          message: `${busyElsewhere ? `⚠ ${busyElsewhere} right now. ` : ''}Commit the finishing order for ${g.label}. This scores the contest and updates the public standings.`,
+          confirmLabel: 'Commit',
+        });
+        if (!ok) return false;
+      }
+      return await commitNow(g, sub, silent);
+    } finally {
+      release();
     }
+  }
+
+  async function commitNow(g: Group, sub: Submission, silent: boolean): Promise<boolean> {
     busyId = g.contestId;
     try {
       // Send the version the operator is looking at, so the Cloud Function's optimistic-
@@ -209,6 +222,13 @@
     amendEvent ? validateMarkInput(amendEvent.id, amendMark, amendEvent.recordUnits) : { level: 'ok' as const, message: '', value: null, empty: true },
   );
 
+  // While the amend dialog is open, the other laptops see "… is amending this".
+  $effect(() => {
+    const cid = amendSub?.contestId;
+    if (!cid) return;
+    return claim(cid, 'amending');
+  });
+
   function openAmend(sub: Submission) {
     amendSub = sub;
     amendPlacements = sub.placements.map((p) => ({ ...p }));
@@ -275,6 +295,14 @@
 
   // --- send back to the prefect for clarification --------------------------------
   async function sendBack(g: Group, sub: Submission) {
+    const release = claim(g.contestId, 'sending back');
+    try {
+      return await sendBackNow(g, sub);
+    } finally {
+      release();
+    }
+  }
+  async function sendBackNow(g: Group, sub: Submission) {
     const who = sub.attribution?.prefectName || 'the prefect';
     const message = await confirmWithReason({
       title: 'Send back for clarification',
@@ -449,6 +477,9 @@
           </div>
           <span class="flag {flagMeta[g.flag].cls}">{flagMeta[g.flag].dot} {flagMeta[g.flag].label}</span>
         </header>
+        {#if useOthers(g.contestId).length}
+          <p class="presence" role="status">👀 {presenceText(useOthers(g.contestId))} on another laptop.</p>
+        {/if}
 
         {#if g.flag === 'conflict'}
           <p class="conflict-note">⚠ Submissions disagree. Differing positions are highlighted below — pick the correct submission to commit.</p>
@@ -759,4 +790,8 @@
   .help-card dt { white-space: nowrap; }
   .help-card dd { margin: 0; color: var(--text-muted); }
   .pmark { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+  .presence {
+    margin: 0 0 0.6rem; padding: 0.35rem 0.7rem; border-radius: var(--r-sm); font-size: 0.85rem; font-weight: 700;
+    background: var(--brand-soft); color: var(--heading); border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  }
 </style>

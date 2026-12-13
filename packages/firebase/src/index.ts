@@ -174,6 +174,7 @@ export const paths = {
   control: (sid = getSeasonId()) => `control/${sid}`,
   broadcast: (sid = getSeasonId()) => `broadcast/${sid}`,
   schedule: (sid = getSeasonId()) => `schedule/${sid}`,
+  reviewing: (sid = getSeasonId()) => `reviewing/${sid}`,
   submissions: () => 'submissions',
   audit: () => 'audit',
 };

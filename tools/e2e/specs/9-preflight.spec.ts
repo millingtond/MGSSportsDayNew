@@ -24,7 +24,7 @@ test('pre-flight flags an event nobody can submit, and turns green once a code c
   // The specs' station codes only cover the 100m and 200m, so the field events are uncovered.
   await expect(check('codes')).toContainText('Fix');
   await expect(check('codes')).toContainText('Long Jump');
-  await expect(check('admins')).toContainText('Check'); // only the one test admin
+  await expect(check('admins')).toContainText(/admins? can commit|Only one person/);
   await expect(page.getByRole('status')).toContainText(/to fix/);
 
   // A code for the field events: the check updates without a reload.

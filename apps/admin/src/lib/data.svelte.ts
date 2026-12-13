@@ -28,6 +28,7 @@ import type {
   Submission,
   AuditEntry,
   ScheduleDoc,
+  ReviewingDoc,
 } from '@mgs/config-types';
 
 export interface AccessCodeDoc {
@@ -67,6 +68,8 @@ export const data = $state({
   admins: [] as AdminDoc[],
   audit: [] as AuditEntry[],
   schedule: null as ScheduleDoc | null,
+  reviewing: null as ReviewingDoc | null, // who in the tent is working on which contest
+  nowMs: Date.now(), // ticked with clockMin, for presence staleness
   clockMin: nowMinutes(new Date()), // local time-of-day, ticked so now/next/overdue stays fresh
   ready: false,
   connected: false, // true only while we are actually receiving server (non-cache) data
@@ -142,7 +145,21 @@ export function startData(): void {
     }),
   );
 
-  if (!clockTimer) clockTimer = setInterval(() => (data.clockMin = nowMinutes(new Date())), 15000);
+  unsubs.push(
+    onSnapshot(
+      doc(db, paths.reviewing()),
+      (snap) => {
+        data.reviewing = (snap.data() as ReviewingDoc) ?? null;
+      },
+      () => (data.reviewing = null),
+    ),
+  );
+
+  if (!clockTimer)
+    clockTimer = setInterval(() => {
+      data.clockMin = nowMinutes(new Date());
+      data.nowMs = Date.now();
+    }, 15000);
 
   unsubs.push(
     onSnapshot(

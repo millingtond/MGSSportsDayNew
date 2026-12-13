@@ -12,7 +12,7 @@ on the live site.
 pnpm install          # once
 pnpm typecheck        # every package type-checks, incl. svelte-check (types + a11y) for all 3 apps
 pnpm test             # scoring engine (34, incl. season rollover and field-event ranking) + brand colour helpers (6) + admin pre-flight (5) and timetable editing (6)
-pnpm test:emulator    # security rules (52) + commit gate (35) against a Firestore emulator it starts itself
+pnpm test:emulator    # security rules (55) + commit gate (35) against a Firestore emulator it starts itself
 pnpm test:e2e         # browser tests of the three apps against the emulators (see below)
 pnpm build            # all 3 apps + functions build for production
 ```
@@ -46,12 +46,13 @@ with Playwright:
 6. A field event entered as distances is ranked by the app (ties share a place, an impossible mark blocks review) and the tent sees each mark.
 7. A result entered with no signal survives a reload while still offline, syncs exactly once, and
    the server records how long it waited on the phone.
-8. A spectator follows a form; the star survives a reload and they're told when it scores.
-9. Past champions and records appear in the Hall of Fame.
-10. The Announcer turns a committed result into a script, using the roster's "Say it as" names.
-11. Tent health shows which stations are sending, which are off, and flags one with an overdue race.
-12. Pre-flight flags an event no station code covers, and turns green as soon as a code covers it.
-13. The tent edits the timetable (moves a race, adds prize-giving) and the public Schedule tab follows.
+8. Two tent laptops: one amending a result shows on the other ("… is amending this"), and the other's commit confirm warns.
+9. A spectator follows a form; the star survives a reload and they're told when it scores.
+10. Past champions and records appear in the Hall of Fame.
+11. The Announcer turns a committed result into a script, using the roster's "Say it as" names.
+12. Tent health shows which stations are sending, which are off, and flags one with an overdue race.
+13. Pre-flight flags an event no station code covers, and turns green as soon as a code covers it.
+14. The tent edits the timetable (moves a race, adds prize-giving) and the public Schedule tab follows.
 
 It needs Java 21+, the Firebase CLI and the Playwright browser (`pnpm --filter @mgs/e2e exec
 playwright install chromium`, once). It uses the standard emulator ports (8080, 9099, 5001), so stop

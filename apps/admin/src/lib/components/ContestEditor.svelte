@@ -10,6 +10,7 @@
   import { contestLabel, formsForYear, formatDateTime, formLabel, evaluateRecord } from '$lib/helpers';
   import { parseMark, formatMark, validateMarkInput, markPlaceholder, markFormatHint, markInputMode, looksLikeMinutes } from '@mgs/ui';
   import type { Contest, Placement } from '@mgs/config-types';
+  import { claim, useOthers, presenceText } from '$lib/presence.svelte';
 
   let { contestId = null, onclose }: { contestId: string | null; onclose: () => void } = $props();
 
@@ -43,6 +44,13 @@
   });
   // Plausibility of the typed mark (catches a 2-second 800m, a 500m javelin, an unparseable value).
   const markCheck = $derived(ev ? validateMarkInput(ev.id, markInput, ev.recordUnits) : { level: 'ok' as const, message: '', value: null, empty: true });
+
+  // While this contest is open here, the other laptops see "… is editing this".
+  $effect(() => {
+    if (!contestId) return;
+    return claim(contestId, 'editing');
+  });
+  const others = $derived(useOthers(contestId));
 
   // Load committed placements into the editor when the contest changes.
   $effect(() => {
@@ -156,6 +164,9 @@
 
 <Modal open={!!contest} title={contest ? contestLabel(contest, data.events) : ''} onclose={onclose} wide>
   {#if contest}
+    {#if others.length}
+      <p class="presence" role="status">👀 {presenceText(others)} on another laptop. Check with them before you change it.</p>
+    {/if}
     <div class="meta-row">
       <StatusBadge status={contest.status} />
       <span class="tag">Version {contest.version}</span>
@@ -268,4 +279,8 @@
   .rm-check { font-size: 0.82rem; font-weight: 700; margin: 0; padding: 0.35rem 0.6rem; border-radius: var(--r-sm); }
   .rm-check.unusual { background: var(--warn-soft); color: var(--warn); }
   .rm-check.impossible, .rm-check.invalid { background: var(--down-soft); color: var(--down); }
+  .presence {
+    margin: 0 0 0.75rem; padding: 0.45rem 0.75rem; border-radius: var(--r-sm); font-size: 0.88rem; font-weight: 700;
+    background: var(--brand-soft); color: var(--heading); border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  }
 </style>
