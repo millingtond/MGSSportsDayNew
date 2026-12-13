@@ -26,10 +26,10 @@
     "@sveltejs/vite-plugin-svelte": "^4.0.2",
     "@types/qrcode": "^1.5.5",
     "cross-env": "^7.0.3",
-    "svelte": "^5.2.7",
+    "svelte": "^5.60.2",
     "svelte-check": "^4.1.0",
     "typescript": "^5.7.2",
-    "vite": "^5.4.11",
+    "vite": "^8.4.2",
     "vitest": "^2.1.8"
   }
 }
