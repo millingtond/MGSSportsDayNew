@@ -11,7 +11,7 @@
     "typecheck": "pnpm run check"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^6.0.1",
     "@mgs/config-types": "workspace:*",
     "@mgs/firebase": "workspace:*",
     "@mgs/scoring": "workspace:*",
